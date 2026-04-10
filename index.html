@@ -5,319 +5,334 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PMR · PMI Audit</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root {
+  --bg:#07090f; --surface:#0f1520; --surface2:#16202e; --surface3:#1c2a3a;
+  --border:#243447; --accent:#38bdf8; --accent-dim:rgba(56,189,248,0.12);
+  --text:#f0f6ff; --text-mid:#94a3b8; --text-dim:#4e6278;
+  --pending:#fbbf24; --enroute:#60a5fa; --audited:#34d399; --discarded:#475569;
+  --mod-a:#3b82f6; --mod-b:#8b5cf6; --mod-c:#f59e0b; --mod-d:#10b981;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom)+32px)}
 
-  :root {
-    --bg: #07090f;
-    --surface: #0f1520;
-    --surface2: #16202e;
-    --surface3: #1c2a3a;
-    --border: #243447;
-    --accent: #38bdf8;
-    --accent-dim: rgba(56,189,248,0.15);
-    --text: #f0f6ff;
-    --text-mid: #94a3b8;
-    --text-dim: #4e6278;
-    --pending: #fbbf24;
-    --enroute: #60a5fa;
-    --audited: #34d399;
-    --discarded: #475569;
-    --star: #fbbf24;
-    --wr: #f87171;
-    --ws: #fbbf24;
-    --wc: #a78bfa;
-    --otros: #94a3b8;
-  }
+/* ── HEADER ── */
+.header{background:#0b1119;border-bottom:1px solid var(--border);padding:14px 16px 10px;padding-top:calc(env(safe-area-inset-top)+14px);position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--accent)}
+.logo small{display:block;font-size:10px;color:var(--text-dim);letter-spacing:1px;margin-top:-1px}
+.clock{font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--text);text-align:right;line-height:1}
+.clock small{display:block;font-size:11px;color:var(--text-mid);text-align:right;margin-top:1px}
+.stats{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.stats::-webkit-scrollbar{display:none}
+.stat{display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 9px;white-space:nowrap;font-size:11px;color:var(--text-mid);flex-shrink:0}
+.stat-num{font-family:'Space Mono',monospace;font-size:13px;font-weight:700}
+.stat.pending .stat-num{color:var(--pending)}.stat.enroute .stat-num{color:var(--enroute)}
+.stat.audited .stat-num{color:var(--audited)}.stat.discarded .stat-num{color:var(--discarded)}
+.tabs-row{display:flex;align-items:center;gap:6px}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:8px;color:var(--text-dim);border:1px solid transparent;white-space:nowrap;transition:all .15s}
+.tab.active{background:var(--accent-dim);color:var(--accent);border-color:rgba(56,189,248,.3)}
+.tab .tc{display:inline-block;margin-left:4px;font-family:'Space Mono',monospace;font-size:10px;padding:1px 5px;border-radius:10px}
+.tab.active .tc{background:var(--accent);color:#07090f}
+.tab:not(.active) .tc{background:var(--surface3);color:var(--text-mid)}
+.view-toggle{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:16px;line-height:1;flex-shrink:0}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+/* ── IMPORT ── */
+.import-panel{margin:12px 14px 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.import-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer}
+.import-header-left{display:flex;align-items:center;gap:10px}
+.import-title{font-size:14px;font-weight:600;color:var(--text)}
+.import-sub{font-size:11px;color:var(--text-mid);margin-top:1px}
+.import-chev{color:var(--text-dim);transition:transform .2s;font-size:14px}
+.import-chev.open{transform:rotate(180deg)}
+.import-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+.import-body.open{display:block}
+.import-steps{font-size:12px;color:var(--text-mid);line-height:1.9;padding:10px 0}
+.import-steps b{color:var(--accent)}
+.import-ta{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:11px;resize:none;outline:none;height:80px;margin-bottom:8px}
+.import-ta:focus{border-color:var(--accent)}
+.import-ta::placeholder{color:var(--text-dim)}
+.import-btn{width:100%;padding:11px;background:var(--accent);border:none;border-radius:8px;color:#07090f;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.import-err{font-size:12px;color:#f87171;margin-top:6px;display:none}
+.add-btn{margin:9px 14px 12px;width:calc(100% - 28px);padding:10px;background:var(--surface);border:1px dashed var(--border);border-radius:10px;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.section-lbl{font-family:'Space Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;padding:0 14px 7px}
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
-  }
+/* ── MAPA ── */
+.mapa-wrap{padding:14px}
+.mapa-title{font-family:'Space Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:12px}
 
-  /* ── HEADER ── */
-  .header {
-    background: #0b1119;
-    border-bottom: 1px solid var(--border);
-    padding: 14px 16px 11px;
-    padding-top: calc(env(safe-area-inset-top) + 14px);
-    position: sticky; top: 0; z-index: 100;
-  }
-  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
-  .logo { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; color: var(--accent); }
-  .logo small { display: block; font-size: 10px; color: var(--text-dim); font-weight: 400; margin-top: -1px; letter-spacing: 1px; }
-  .clock { font-family: 'Space Mono', monospace; font-size: 24px; font-weight: 700; color: var(--text); text-align: right; line-height: 1; }
-  .clock small { display: block; font-size: 11px; color: var(--text-mid); text-align: right; margin-top: 1px; }
+/* PMI terminal schematic */
+.schema{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}
+.schema-top{display:flex;gap:6px;width:100%}
+.schema-mid{display:flex;gap:6px;width:100%;align-items:stretch}
+.schema-bot{display:flex;gap:6px;width:100%}
 
-  /* stats */
-  .stats { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin-bottom: 11px; }
-  .stats::-webkit-scrollbar { display: none; }
-  .stat { display: flex; align-items: center; gap: 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 9px; white-space: nowrap; font-size: 11px; color: var(--text-mid); flex-shrink: 0; }
-  .stat-num { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
-  .stat.pending .stat-num   { color: var(--pending); }
-  .stat.enroute .stat-num   { color: var(--enroute); }
-  .stat.audited .stat-num   { color: var(--audited); }
-  .stat.discarded .stat-num { color: var(--discarded); }
+.mod-btn{flex:1;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .2s;position:relative}
+.mod-btn:active{transform:scale(.97)}
+.mod-a{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3)}
+.mod-b{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.3)}
+.mod-c{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3)}
+.mod-d{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3)}
+.mod-a.sel,.mod-a:hover{background:rgba(59,130,246,.22);border-color:var(--mod-a)}
+.mod-b.sel,.mod-b:hover{background:rgba(139,92,246,.22);border-color:var(--mod-b)}
+.mod-c.sel,.mod-c:hover{background:rgba(245,158,11,.22);border-color:var(--mod-c)}
+.mod-d.sel,.mod-d:hover{background:rgba(16,185,129,.22);border-color:var(--mod-d)}
 
-  /* tabs */
-  .tabs { display: flex; gap: 0; }
-  .tab {
-    flex: 1; padding: 7px 10px; text-align: center;
-    font-size: 13px; font-weight: 600; cursor: pointer;
-    border-radius: 8px; color: var(--text-dim);
-    transition: all 0.15s; border: 1px solid transparent;
-  }
-  .tab.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(56,189,248,0.3); }
-  .tab .tab-count {
-    display: inline-block; margin-left: 5px;
-    background: rgba(56,189,248,0.2); color: var(--accent);
-    font-family: 'Space Mono', monospace; font-size: 10px;
-    padding: 1px 5px; border-radius: 10px;
-  }
-  .tab.active .tab-count { background: var(--accent); color: #07090f; }
-  .tab:not(.active) .tab-count { background: var(--surface3); color: var(--text-mid); }
+.mod-letter{font-family:'Space Mono',monospace;font-size:32px;font-weight:700;line-height:1;margin-bottom:4px}
+.mod-a .mod-letter{color:var(--mod-a)}.mod-b .mod-letter{color:var(--mod-b)}
+.mod-c .mod-letter{color:var(--mod-c)}.mod-d .mod-letter{color:var(--mod-d)}
+.mod-gates-lbl{font-size:9px;color:var(--text-dim);margin-bottom:7px}
+.mod-badge{display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:3px 9px}
+.mod-a .mod-badge{background:rgba(59,130,246,.2);color:var(--mod-a)}
+.mod-b .mod-badge{background:rgba(139,92,246,.2);color:var(--mod-b)}
+.mod-c .mod-badge{background:rgba(245,158,11,.2);color:var(--mod-c)}
+.mod-d .mod-badge{background:rgba(16,185,129,.2);color:var(--mod-d)}
+.mod-badge-num{font-family:'Space Mono',monospace;font-size:14px;font-weight:700}
+.mod-badge-lbl{font-size:10px}
+.mod-badge.zero{opacity:.35}
 
-  /* ── IMPORT PANEL ── */
-  .import-panel { margin: 12px 14px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .import-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; cursor: pointer; }
-  .import-header-left { display: flex; align-items: center; gap: 10px; }
-  .import-title { font-size: 14px; font-weight: 600; color: var(--text); }
-  .import-sub { font-size: 11px; color: var(--text-mid); margin-top: 1px; }
-  .import-chev { color: var(--text-dim); transition: transform 0.2s; font-size: 14px; }
-  .import-chev.open { transform: rotate(180deg); }
-  .import-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
-  .import-body.open { display: block; }
-  .import-steps { font-size: 12px; color: var(--text-mid); line-height: 1.9; padding: 10px 0; }
-  .import-steps b { color: var(--accent); }
-  .import-ta { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 11px; resize: none; outline: none; height: 80px; margin-bottom: 8px; }
-  .import-ta:focus { border-color: var(--accent); }
-  .import-ta::placeholder { color: var(--text-dim); }
-  .import-btn { width: 100%; padding: 11px; background: var(--accent); border: none; border-radius: 8px; color: #07090f; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
-  .import-btn:active { opacity: 0.85; }
-  .import-err { font-size: 12px; color: #f87171; margin-top: 6px; display: none; }
+/* terminal body in center */
+.schema-terminal{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;flex-shrink:0;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.schema-terminal-lbl{font-size:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;line-height:1.3}
 
-  /* ── ADD BTN ── */
-  .add-btn { margin: 9px 14px 12px; width: calc(100% - 28px); padding: 10px; background: var(--surface); border: 1px dashed var(--border); border-radius: 10px; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; }
-  .add-btn:active { border-color: var(--accent); color: var(--accent); }
+/* Module detail */
+.mod-detail{display:none}
+.mod-detail.vis{display:block}
+.mod-detail-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0 14px}
+.back-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text-mid);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.mod-detail-info{}
+.mod-detail-name{font-family:'Space Mono',monospace;font-size:20px;font-weight:700}
+.mod-detail-sub{font-size:11px;color:var(--text-mid);margin-top:2px}
+.mod-flights-list{padding:0 14px;display:flex;flex-direction:column;gap:6px}
+.mod-no-flights{text-align:center;padding:32px 20px;color:var(--text-dim);font-size:14px;line-height:1.6}
 
-  /* ── SECTION LABEL ── */
-  .section-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; padding: 0 14px 7px; }
+/* compact flight row in module detail */
+.mfr{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:relative}
+.mfr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.mfr.pending::before{background:var(--pending)}.mfr.enroute::before{background:var(--enroute);box-shadow:0 0 6px var(--enroute)}
+.mfr.audited::before{background:var(--audited)}.mfr.discarded::before{background:var(--discarded)}
+.mfr.enroute{border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.03)}
+.mfr.audited{opacity:.5}.mfr.discarded{opacity:.3}
 
-  /* ── FLIGHT CARDS ── */
-  .flights { padding: 0 14px; display: flex; flex-direction: column; gap: 8px; }
+.mfr-main{display:flex;align-items:center;padding:10px 12px 0 16px;gap:8px}
+.mfr-left{flex:1}
+.mfr-code{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--text)}
+.mfr-dest{font-size:12px;color:var(--text-mid);margin-top:2px}
+.mfr-gate-block{text-align:center}
+.mfr-gate-lbl{font-size:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.mfr-gate{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:3px 10px;cursor:pointer;transition:border-color .15s}
+.mfr-gate:hover{border-color:var(--accent)}
+.mfr-gate.empty{color:var(--text-dim);font-size:12px}
+.mfr-right{text-align:right;min-width:60px}
+.mfr-etd-lbl{font-size:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.mfr-etd{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--accent);line-height:1}
 
-  .flight-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 13px 14px 11px;
-    position: relative;
-    overflow: hidden;
-    transition: opacity 0.2s;
-  }
+.mfr-times{display:flex;gap:6px;padding:8px 12px 8px 16px}
+.mfr-time-block{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 8px}
+.mfr-time-block.aena{border-color:rgba(56,189,248,.25)}
+.mfr-time-lbl{font-size:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:1px}
+.mfr-time-val{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--text-mid)}
+.mfr-time-val.aena{color:var(--accent)}
+.mfr-time-input{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--accent);background:transparent;border:none;outline:none;width:100%;padding:0}
 
-  /* left accent bar */
-  .flight-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-  .flight-card.pending::before   { background: var(--pending); }
-  .flight-card.enroute::before   { background: var(--enroute); box-shadow: 0 0 10px var(--enroute); }
-  .flight-card.audited::before   { background: var(--audited); }
-  .flight-card.discarded::before { background: var(--discarded); }
+.mfr-footer{display:flex;align-items:center;gap:6px;padding:0 12px 10px 16px;flex-wrap:wrap}
+.mfr-status{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:10px}
+.mfr-status.pending{background:rgba(251,191,36,.15);color:var(--pending)}
+.mfr-status.enroute{background:rgba(96,165,250,.15);color:var(--enroute)}
+.mfr-status.audited{background:rgba(52,211,153,.15);color:var(--audited)}
+.mfr-status.discarded{background:rgba(71,85,105,.2);color:#94a3b8}
+.mfr-pmr{display:flex;align-items:center;gap:3px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);border-radius:20px;padding:2px 8px}
+.mfr-pmr-num{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--accent)}
+.mfr-pmr-lbl{font-size:10px;color:var(--text-mid)}
+.mfr-delta{font-family:'Space Mono',monospace;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700}
+.mfr-delta.soon{background:rgba(248,113,113,.2);color:#fca5a5}
+.mfr-delta.near{background:rgba(251,191,36,.2);color:var(--pending)}
+.mfr-delta.ok{background:rgba(52,211,153,.1);color:#6ee7b7}
+.mfr-delta.past{color:var(--text-dim)}
 
-  .flight-card.enroute   { border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.04); }
-  .flight-card.audited   { opacity: 0.55; }
-  .flight-card.discarded { opacity: 0.35; }
-  .flight-card.starred   { border-color: rgba(251,191,36,0.35); }
+/* ── FLIGHT LIST (☰) ── */
+.flights-list{padding:0 14px;display:flex;flex-direction:column;gap:6px}
+.fli-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;position:relative;transition:opacity .2s}
+.fli-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.fli-card.pending::before{background:var(--pending)}.fli-card.enroute::before{background:var(--enroute);box-shadow:0 0 8px var(--enroute)}
+.fli-card.audited::before{background:var(--audited)}.fli-card.discarded::before{background:var(--discarded)}
+.fli-card.enroute{border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.03)}
+.fli-card.audited{opacity:.5}.fli-card.discarded{opacity:.3}.fli-card.starred{border-color:rgba(251,191,36,.3)}
 
-  /* ── ROW A: vuelo · estado · ETD ── */
-  .rowA { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
-  .rowA-left { display: flex; flex-direction: column; gap: 4px; }
+.fli-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px 18px;border-bottom:1px solid var(--border)}
+.fli-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fli-code{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--text)}
+.fli-card.discarded .fli-code{text-decoration:line-through;color:var(--text-dim)}
+.fli-status{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;border-radius:10px}
+.fli-status.pending{background:rgba(251,191,36,.15);color:var(--pending)}
+.fli-status.enroute{background:rgba(96,165,250,.15);color:var(--enroute)}
+.fli-status.audited{background:rgba(52,211,153,.15);color:var(--audited)}
+.fli-status.discarded{background:rgba(71,85,105,.2);color:#94a3b8}
+.fli-top-right{display:flex;align-items:center;gap:8px}
+.fli-pmr-badge{display:flex;align-items:center;gap:4px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);border-radius:20px;padding:2px 9px}
+.fli-pmr-num{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--accent)}
+.fli-pmr-lbl{font-size:10px;color:var(--text-mid)}
+.star-btn{background:none;border:none;cursor:pointer;font-size:17px;line-height:1;padding:0 2px;filter:grayscale(1) opacity(.35);transition:filter .15s,transform .15s}
+.star-btn.on{filter:none}.star-btn:active{transform:scale(1.3)}
 
-  .flight-code {
-    font-family: 'Space Mono', monospace;
-    font-size: 19px; font-weight: 700;
-    color: var(--text); line-height: 1;
-    letter-spacing: -0.5px;
-  }
-  .flight-card.discarded .flight-code { text-decoration: line-through; color: var(--text-dim); }
+.fli-middle{display:flex;align-items:center;padding:10px 14px 10px 18px;gap:0}
+.fli-time-block{text-align:center;min-width:56px}
+.fli-sublbl{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.fli-time{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;line-height:1;color:var(--accent)}
+.fli-card.discarded .fli-time{color:var(--text-dim)}
+.fli-iata{font-size:11px;font-weight:700;color:var(--text-mid);margin-top:2px;letter-spacing:1px}
+.fli-arrow-block{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 10px;gap:3px}
+.fli-arrow-line{width:100%;height:1px;background:var(--border);position:relative}
+.fli-arrow-line::after{content:'›';position:absolute;right:-4px;top:-9px;color:var(--text-dim);font-size:16px}
+.fli-route-lbl{font-size:10px;color:var(--text-dim)}
+.fli-gate-block{background:var(--surface3);border:1px solid var(--border);border-radius:8px;padding:5px 10px;text-align:center;min-width:52px;cursor:pointer;transition:border-color .15s}
+.fli-gate-block:hover{border-color:var(--accent)}
+.fli-gate-lbl{font-size:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.fli-gate-val{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--text)}
+.fli-gate-val.empty{color:var(--text-dim);font-size:11px}
 
-  .rowA-badges { display: flex; align-items: center; gap: 5px; }
+.fli-board-row{display:flex;gap:6px;padding:0 14px 10px 18px}
+.fli-board-block{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+.fli-board-aena{flex:1;background:var(--surface2);border:1.5px solid rgba(56,189,248,.25);border-radius:8px;padding:6px 10px;transition:border-color .15s}
+.fli-board-aena:focus-within{border-color:var(--accent)}
+.fli-board-lbl{font-size:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.fli-board-val{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--text-mid)}
+.fli-board-input{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--accent);background:transparent;border:none;outline:none;width:100%;padding:0}
 
-  .status-pill {
-    font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-    padding: 3px 7px; border-radius: 20px;
-  }
-  .status-pill.pending   { background: rgba(251,191,36,0.15); color: var(--pending); border: 1px solid rgba(251,191,36,0.3); }
-  .status-pill.enroute   { background: rgba(96,165,250,0.15); color: var(--enroute); border: 1px solid rgba(96,165,250,0.3); }
-  .status-pill.audited   { background: rgba(52,211,153,0.15); color: var(--audited); border: 1px solid rgba(52,211,153,0.3); }
-  .status-pill.discarded { background: rgba(71,85,105,0.2);   color: #94a3b8;        border: 1px solid rgba(71,85,105,0.3); }
+.fli-delta{font-family:'Space Mono',monospace;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700}
+.fli-delta.soon{background:rgba(248,113,113,.2);color:#fca5a5}
+.fli-delta.near{background:rgba(251,191,36,.2);color:var(--pending)}
+.fli-delta.ok{background:rgba(52,211,153,.1);color:#6ee7b7}
+.fli-delta.past{color:var(--text-dim)}
 
-  .star-btn {
-    background: none; border: none; cursor: pointer;
-    font-size: 17px; line-height: 1; padding: 0 2px;
-    filter: grayscale(1) opacity(0.4);
-    transition: filter 0.15s, transform 0.15s;
-  }
-  .star-btn.on { filter: none; }
-  .star-btn:active { transform: scale(1.3); }
+.fli-actions{display:flex;gap:0;border-top:1px solid var(--border)}
+.fli-btn{flex:1;padding:10px 4px;background:transparent;border:none;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s;border-right:1px solid var(--border)}
+.fli-btn:last-child{border-right:none}
+.fli-btn:active{background:var(--surface2)}
+.fli-btn.enroute{color:#60a5fa}.fli-btn.enroute.active{background:rgba(96,165,250,.1);color:#bfdbfe}
+.fli-btn.audit{color:#34d399}.fli-btn.audit.active{background:rgba(52,211,153,.08)}
+.fli-btn.discard{color:#64748b}.fli-btn.discard.active{background:rgba(71,85,105,.1);color:#94a3b8}
+.fli-discard-reason{display:none;gap:0;border-top:1px solid var(--border)}
+.fli-discard-reason.visible{display:flex}
+.fli-reason-btn{flex:1;padding:9px 5px;background:transparent;border:none;border-right:1px solid var(--border);color:var(--text-dim);font-size:11px;cursor:pointer;text-align:center;line-height:1.4}
+.fli-reason-btn:last-child{border-right:none}
+.fli-reason-btn.selected{background:var(--surface3);color:var(--text)}
+.fli-notes{display:none;padding:0 14px 10px 18px}
+.fli-notes.visible{display:block}
+.fli-notes-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;resize:none;outline:none;min-height:36px}
+.fli-notes-input:focus{border-color:var(--accent)}
 
-  /* ETD block */
-  .etd-block { text-align: right; }
-  .etd-lbl { font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
-  .etd-val {
-    font-family: 'Space Mono', monospace;
-    font-size: 26px; font-weight: 700;
-    line-height: 1; color: var(--accent);
-  }
-  .flight-card.discarded .etd-val { color: var(--text-dim); }
-  .flight-card.audited   .etd-val { color: var(--audited); }
+/* ── CARD VIEW ── */
+.flights-card{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.flight-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 14px 11px;position:relative;overflow:hidden;transition:opacity .2s}
+.flight-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.flight-card.pending::before{background:var(--pending)}.flight-card.enroute::before{background:var(--enroute);box-shadow:0 0 10px var(--enroute)}
+.flight-card.audited::before{background:var(--audited)}.flight-card.discarded::before{background:var(--discarded)}
+.flight-card.enroute{border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.04)}
+.flight-card.audited{opacity:.55}.flight-card.discarded{opacity:.35}.flight-card.starred{border-color:rgba(251,191,36,.3)}
+.rowA{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.rowA-left{display:flex;flex-direction:column;gap:4px}
+.flight-code{font-family:'Space Mono',monospace;font-size:19px;font-weight:700;color:var(--text);line-height:1}
+.flight-card.discarded .flight-code{text-decoration:line-through;color:var(--text-dim)}
+.rowA-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.status-pill{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border-radius:20px}
+.status-pill.pending{background:rgba(251,191,36,.15);color:var(--pending);border:1px solid rgba(251,191,36,.3)}
+.status-pill.enroute{background:rgba(96,165,250,.15);color:var(--enroute);border:1px solid rgba(96,165,250,.3)}
+.status-pill.audited{background:rgba(52,211,153,.15);color:var(--audited);border:1px solid rgba(52,211,153,.3)}
+.status-pill.discarded{background:rgba(71,85,105,.2);color:#94a3b8;border:1px solid rgba(71,85,105,.3)}
+.etd-block{text-align:right}
+.etd-lbl{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px}
+.etd-val{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;line-height:1;color:var(--accent)}
+.flight-card.discarded .etd-val{color:var(--text-dim)}.flight-card.audited .etd-val{color:var(--audited)}
+.rowB{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.dest-tag{font-size:14px;font-weight:600;color:var(--text-mid)}
+.gate-tag{font-family:'Space Mono',monospace;font-size:12px;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--text);cursor:pointer;transition:border-color .15s}
+.gate-tag:hover{border-color:var(--accent)}
+.gate-tag.empty{color:var(--text-dim)}
+.pmr-count{display:flex;align-items:center;gap:5px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);border-radius:20px;padding:3px 10px}
+.pmr-count-num{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--accent)}
+.pmr-count-lbl{font-size:11px;color:var(--text-mid)}
+.delta-tag{font-family:'Space Mono',monospace;font-size:10px;padding:2px 7px;border-radius:5px;font-weight:700}
+.delta-tag.soon{background:rgba(248,113,113,.2);color:#fca5a5}.delta-tag.near{background:rgba(251,191,36,.2);color:var(--pending)}
+.delta-tag.ok{background:rgba(52,211,153,.1);color:#6ee7b7}.delta-tag.past{color:var(--text-dim);font-size:9px}
+.boarding-row{display:flex;gap:7px;margin-bottom:10px}
+.board-block{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.board-lbl{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.board-val{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--text-mid)}
+.board-aena{flex:1;background:var(--surface2);border:1.5px solid rgba(56,189,248,.3);border-radius:10px;padding:8px 10px;transition:border-color .15s}
+.board-aena:focus-within{border-color:var(--accent)}
+.board-aena-input{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);background:transparent;border:none;outline:none;width:100%;padding:0}
+.actions{display:flex;gap:6px}
+.action-btn{flex:1;padding:9px 4px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-align:center;white-space:nowrap;transition:all .15s}
+.action-btn:active{transform:scale(.96)}
+.action-btn.enroute-btn{border-color:rgba(96,165,250,.4);color:#60a5fa}.action-btn.enroute-btn.active{background:rgba(96,165,250,.15);border-color:#60a5fa;color:#bfdbfe}
+.action-btn.audit-btn{border-color:rgba(52,211,153,.4);color:#34d399}.action-btn.audit-btn.active{background:rgba(52,211,153,.12);border-color:#34d399}
+.action-btn.discard-btn{border-color:rgba(71,85,105,.5);color:#64748b}.action-btn.discard-btn.active{background:rgba(71,85,105,.18);border-color:#64748b;color:#94a3b8}
+.discard-reason{display:none;margin-top:8px;gap:6px}.discard-reason.visible{display:flex}
+.reason-btn{flex:1;padding:8px 5px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);font-size:11px;cursor:pointer;text-align:center;line-height:1.4;transition:all .15s}
+.reason-btn.selected{background:var(--surface3);border-color:#64748b;color:var(--text)}
+.flight-notes{display:none;margin-top:8px;width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;resize:none;outline:none;min-height:38px}
+.flight-notes.visible{display:block}.flight-notes:focus{border-color:var(--accent)}
 
-  /* ── ROW B: dest · gate · PMR count ── */
-  .rowB { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+/* gate edit modal */
+.gate-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:400;align-items:center;justify-content:center;padding:20px}
+.gate-modal.active{display:flex}
+.gate-modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;width:100%;max-width:300px}
+.gate-modal-title{font-family:'Space Mono',monospace;font-size:12px;color:var(--text-mid);letter-spacing:1px;margin-bottom:12px;text-align:center}
+.gate-modal-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:'Space Mono',monospace;font-size:22px;font-weight:700;text-align:center;text-transform:uppercase;outline:none;margin-bottom:12px}
+.gate-modal-input:focus{border-color:var(--accent)}
+.gate-modal-save{width:100%;padding:11px;background:var(--accent);border:none;border-radius:8px;color:#07090f;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px;font-family:'DM Sans',sans-serif}
+.gate-modal-cancel{width:100%;padding:10px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
 
-  .dest-tag { font-size: 14px; font-weight: 600; color: var(--text-mid); }
+/* add modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;align-items:flex-end;justify-content:center}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom)+20px);width:100%;max-width:600px;animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-family:'Space Mono',monospace;font-size:12px;color:var(--text);margin-bottom:16px;text-align:center;letter-spacing:2px}
+.modal-row{display:flex;gap:10px;margin-bottom:10px}
+.modal-field{flex:1;display:flex;flex-direction:column;gap:4px}
+.modal-lbl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px}
+.modal-input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:14px;outline:none;width:100%;text-transform:uppercase}
+.modal-input[type=time]{text-transform:none}.modal-input:focus{border-color:var(--accent)}
+.modal-save{width:100%;padding:13px;background:var(--accent);border:none;border-radius:10px;color:#07090f;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.modal-cancel{width:100%;padding:11px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--text-mid);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;margin-top:6px}
 
-  .gate-tag {
-    font-family: 'Space Mono', monospace; font-size: 12px;
-    background: var(--surface3); border: 1px solid var(--border);
-    border-radius: 6px; padding: 3px 8px; color: var(--text);
-  }
-
-  .pmr-count {
-    display: flex; align-items: center; gap: 5px;
-    background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25);
-    border-radius: 20px; padding: 3px 10px;
-  }
-  .pmr-count-num {
-    font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700;
-    color: var(--accent);
-  }
-  .pmr-count-lbl { font-size: 11px; color: var(--text-mid); font-weight: 500; }
-
-  /* delta */
-  .delta-tag { font-family: 'Space Mono', monospace; font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 700; }
-  .delta-tag.soon { background: rgba(248,113,113,0.2); color: #fca5a5; }
-  .delta-tag.near { background: rgba(251,191,36,0.2);  color: var(--pending); }
-  .delta-tag.ok   { background: rgba(52,211,153,0.1);  color: #6ee7b7; }
-  .delta-tag.past { color: var(--text-dim); font-size: 9px; }
-
-  /* ── BOARDING ROW ── */
-  .boarding-row { display: flex; gap: 7px; margin-bottom: 10px; }
-
-  .board-block {
-    flex: 1; background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 8px 10px;
-  }
-  .board-lbl { font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
-  .board-val { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; }
-  .board-val.prog { color: var(--text-mid); }
-
-  .board-aena {
-    flex: 1; background: var(--surface2);
-    border: 1.5px solid rgba(56,189,248,0.3);
-    border-radius: 10px; padding: 8px 10px;
-    transition: border-color 0.15s;
-  }
-  .board-aena:focus-within { border-color: var(--accent); }
-  .board-aena-input {
-    font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700;
-    color: var(--accent); background: transparent; border: none; outline: none;
-    width: 100%; padding: 0;
-  }
-
-  /* ── ACTIONS ── */
-  .actions { display: flex; gap: 6px; }
-  .action-btn {
-    flex: 1; padding: 9px 4px; border-radius: 9px;
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text-dim); font-family: 'DM Sans', sans-serif;
-    font-size: 12px; font-weight: 600; cursor: pointer;
-    text-align: center; white-space: nowrap; transition: all 0.15s;
-  }
-  .action-btn:active { transform: scale(0.96); }
-  .action-btn.enroute-btn        { border-color: rgba(96,165,250,0.4);  color: #60a5fa; }
-  .action-btn.enroute-btn.active { background: rgba(96,165,250,0.15);   border-color: #60a5fa; color: #bfdbfe; }
-  .action-btn.audit-btn          { border-color: rgba(52,211,153,0.4);  color: #34d399; }
-  .action-btn.audit-btn.active   { background: rgba(52,211,153,0.12);   border-color: #34d399; }
-  .action-btn.discard-btn        { border-color: rgba(71,85,105,0.5);   color: #64748b; }
-  .action-btn.discard-btn.active { background: rgba(71,85,105,0.18);    border-color: #64748b; color: #94a3b8; }
-
-  /* discard reason */
-  .discard-reason { display: none; margin-top: 8px; gap: 6px; }
-  .discard-reason.visible { display: flex; }
-  .reason-btn { flex: 1; padding: 8px 5px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); font-size: 11px; cursor: pointer; text-align: center; line-height: 1.4; transition: all 0.15s; }
-  .reason-btn.selected { background: var(--surface3); border-color: #64748b; color: var(--text); }
-
-  /* notes */
-  .flight-notes { display: none; margin-top: 8px; width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; resize: none; outline: none; min-height: 38px; }
-  .flight-notes.visible { display: block; }
-  .flight-notes:focus { border-color: var(--accent); }
-
-  /* ── EMPTY ── */
-  .empty-state { text-align: center; padding: 48px 24px; color: var(--text-dim); }
-  .empty-state .eicon { font-size: 44px; margin-bottom: 10px; }
-  .empty-state p { font-size: 14px; line-height: 1.7; color: var(--text-mid); }
-
-  /* ── RESET ── */
-  .reset-btn { display: block; margin: 18px auto 0; padding: 8px 20px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
-
-  /* ── MODAL ── */
-  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 300; align-items: flex-end; justify-content: center; }
-  .modal-overlay.active { display: flex; }
-  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0; padding: 20px 18px calc(env(safe-area-inset-bottom) + 20px); width: 100%; max-width: 600px; animation: slideUp 0.22s ease; }
-  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-  .modal-title { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text); margin-bottom: 16px; text-align: center; letter-spacing: 2px; }
-  .modal-row { display: flex; gap: 10px; margin-bottom: 10px; }
-  .modal-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-  .modal-lbl { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
-  .modal-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 14px; outline: none; width: 100%; text-transform: uppercase; }
-  .modal-input[type="time"] { text-transform: none; }
-  .modal-input:focus { border-color: var(--accent); }
-  .pmr-checks { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pmr-chk input { display: none; }
-  .pmr-chk-lbl { font-family: 'Space Mono', monospace; font-size: 11px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-dim); transition: all 0.15s; cursor: pointer; }
-  .pmr-chk input:checked + .pmr-chk-lbl { background: var(--accent-dim); color: var(--accent); border-color: rgba(56,189,248,0.5); }
-  .modal-save { width: 100%; padding: 13px; background: var(--accent); border: none; border-radius: 10px; color: #07090f; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-  .modal-cancel { width: 100%; padding: 11px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; margin-top: 6px; }
+.empty-state{text-align:center;padding:48px 24px;color:var(--text-dim)}
+.empty-state .eicon{font-size:44px;margin-bottom:10px}
+.empty-state p{font-size:14px;line-height:1.7;color:var(--text-mid)}
+.reset-btn{display:block;margin:18px auto 0;padding:8px 20px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 
-<!-- MODAL ADD -->
+<!-- GATE MODAL -->
+<div class="gate-modal" id="gateModal">
+  <div class="gate-modal-box">
+    <div class="gate-modal-title">PUERTA DE EMBARQUE</div>
+    <input class="gate-modal-input" id="gateInput" placeholder="A08" maxlength="6">
+    <button class="gate-modal-save" onclick="saveGate()">Guardar</button>
+    <button class="gate-modal-cancel" onclick="closeGateModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <div class="modal-title">AÑADIR VUELO PMR</div>
     <div class="modal-row">
-      <div class="modal-field">
-        <div class="modal-lbl">Vuelo</div>
-        <input class="modal-input" id="mFlight" placeholder="EJU1234" maxlength="8">
-      </div>
-      <div class="modal-field">
-        <div class="modal-lbl">ETD</div>
-        <input class="modal-input" id="mTime" type="time">
-      </div>
+      <div class="modal-field"><div class="modal-lbl">Vuelo</div><input class="modal-input" id="mFlight" placeholder="EXS258" maxlength="8"></div>
+      <div class="modal-field"><div class="modal-lbl">ETD</div><input class="modal-input" id="mTime" type="time"></div>
     </div>
     <div class="modal-row">
-      <div class="modal-field">
-        <div class="modal-lbl">Destino</div>
-        <input class="modal-input" id="mDest" placeholder="BCN" maxlength="4">
-      </div>
-      <div class="modal-field">
-        <div class="modal-lbl">Puerta</div>
-        <input class="modal-input" id="mGate" placeholder="A08" maxlength="6">
-      </div>
+      <div class="modal-field"><div class="modal-lbl">Destino</div><input class="modal-input" id="mDest" placeholder="LBA" maxlength="4"></div>
+      <div class="modal-field"><div class="modal-lbl">Puerta (PTA)</div><input class="modal-input" id="mGate" placeholder="A10" maxlength="6"></div>
     </div>
-    <div class="modal-field" style="margin-bottom:4px">
-      <div class="modal-lbl" style="margin-bottom:7px">Tipo PMR</div>
-      <div class="pmr-checks">
-        <label class="pmr-chk"><input type="checkbox" id="chkWR"><span class="pmr-chk-lbl">WR</span></label>
-        <label class="pmr-chk"><input type="checkbox" id="chkWS"><span class="pmr-chk-lbl">WS</span></label>
-        <label class="pmr-chk"><input type="checkbox" id="chkWC"><span class="pmr-chk-lbl">WC</span></label>
-        <label class="pmr-chk"><input type="checkbox" id="chkOTROS"><span class="pmr-chk-lbl">OTROS</span></label>
-      </div>
+    <div class="modal-row">
+      <div class="modal-field"><div class="modal-lbl">Total PMR</div><input class="modal-input" id="mPmr" type="number" min="1" max="99" placeholder="3" style="text-transform:none"></div>
     </div>
     <button class="modal-save" onclick="saveFlight()">AÑADIR</button>
     <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
@@ -330,7 +345,7 @@
     <div class="logo">PMR <small>PMI · AUDIT</small></div>
     <div>
       <div class="clock" id="clock">--:--</div>
-      <small class="clock" id="dateDisp" style="font-size:11px;color:var(--text-mid)">--</small>
+      <small id="dateDisp" style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text-mid);display:block;text-align:right">--</small>
     </div>
   </div>
   <div class="stats">
@@ -339,55 +354,116 @@
     <div class="stat audited"><span class="stat-num" id="sA">0</span>&nbsp;Audit.</div>
     <div class="stat discarded"><span class="stat-num" id="sD">0</span>&nbsp;Desc.</div>
   </div>
-  <!-- TABS -->
-  <div class="tabs" style="margin-top:10px">
-    <div class="tab active" id="tabAll" onclick="switchTab('all')">Todos <span class="tab-count" id="tcAll">0</span></div>
-    <div class="tab" id="tabSel" onclick="switchTab('sel')">⭐ Mi selección <span class="tab-count" id="tcSel">0</span></div>
+  <div class="tabs-row">
+    <div class="tabs">
+      <div class="tab active" id="tabAll" onclick="switchTab('all')">Todos <span class="tc" id="tcAll">0</span></div>
+      <div class="tab" id="tabSel" onclick="switchTab('sel')">⭐ Selección <span class="tc" id="tcSel">0</span></div>
+      <div class="tab" id="tabMap" onclick="switchTab('map')">🗺 Módulos</div>
+    </div>
+    <button class="view-toggle" id="viewToggle" onclick="toggleView()">☰</button>
   </div>
 </div>
 
-<!-- IMPORT -->
-<div class="import-panel" id="importPanel">
-  <div class="import-header" onclick="toggleImport()">
-    <div class="import-header-left">
-      <span style="font-size:20px">📋</span>
-      <div>
-        <div class="import-title">Importar desde Claude</div>
-        <div class="import-sub">Pega el JSON que te genera Claude en el chat</div>
+<!-- IMPORT (only shown in list/card tabs) -->
+<div id="importWrap">
+  <div class="import-panel">
+    <div class="import-header" onclick="toggleImport()">
+      <div class="import-header-left">
+        <span style="font-size:20px">📋</span>
+        <div><div class="import-title">Importar desde Claude</div><div class="import-sub">Pega el JSON generado por Claude</div></div>
       </div>
+      <span class="import-chev" id="importChev">▼</span>
     </div>
-    <span class="import-chev" id="importChev">▼</span>
-  </div>
-  <div class="import-body" id="importBody">
-    <div class="import-steps">
-      1. Manda la foto del listado a <b>Claude en el chat</b><br>
-      2. Claude te devuelve un bloque <b>JSON</b><br>
-      3. Cópialo, pégalo aquí y pulsa <b>Importar</b>
+    <div class="import-body" id="importBody">
+      <div class="import-steps">1. Manda la foto a <b>Claude en el chat</b><br>2. Claude genera un <b>JSON</b> con los vuelos<br>3. Cópialo, pégalo aquí y pulsa <b>Importar</b></div>
+      <textarea class="import-ta" id="importTA" placeholder='[{"flight":"EXS258","etd":"11:55","dest":"LBA","gate":"A10","pmrTotal":12}]'></textarea>
+      <div class="import-err" id="importErr">⚠ JSON no válido. Copia exactamente el bloque de Claude.</div>
+      <button class="import-btn" onclick="importJSON()">Importar vuelos</button>
     </div>
-    <textarea class="import-ta" id="importTA" placeholder='[{"flight":"EJU1234","etd":"10:30","dest":"BCN","gate":"A08","pmr":["WR","WS"]}]'></textarea>
-    <div class="import-err" id="importErr">⚠ JSON no válido. Copia exactamente el bloque de Claude.</div>
-    <button class="import-btn" onclick="importJSON()">Importar vuelos</button>
   </div>
+  <button class="add-btn" onclick="openModal()">＋ Añadir vuelo manualmente</button>
 </div>
-
-<button class="add-btn" onclick="openModal()">＋ Añadir vuelo manualmente</button>
 
 <div class="section-lbl" id="listLbl" style="display:none">VUELOS DEL TURNO</div>
-<div class="flights" id="flightList"></div>
-<div class="empty-state" id="emptyState">
-  <div class="eicon">🛫</div>
-  <p>Sin vuelos PMR todavía.<br>Importa el listado o añade manualmente.</p>
-</div>
-<div class="empty-state" id="emptyStarState" style="display:none">
-  <div class="eicon">⭐</div>
-  <p>Sin vuelos en tu selección.<br>Pulsa ⭐ en cualquier vuelo para añadirlo aquí.</p>
+
+<!-- CARD VIEW -->
+<div class="flights-card hidden" id="flightListCard"></div>
+<!-- LIST VIEW -->
+<div class="flights-list hidden" id="flightListFlight"></div>
+
+<!-- MAPA VIEW -->
+<div class="hidden" id="mapaView">
+  <div class="mapa-wrap">
+    <div class="mapa-title">Terminal PMI · Módulos</div>
+
+    <!-- Schematic -->
+    <div id="mapaSchema">
+      <!-- Row 1: Módulo A (arriba, finger) -->
+      <div style="margin-bottom:8px">
+        <div class="mod-btn mod-a" onclick="openModule('A')">
+          <div class="mod-letter">A</div>
+          <div class="mod-gates-lbl">Puertas A08 – A28 · Finger</div>
+          <div class="mod-badge zero" id="badgeA"><span class="mod-badge-num" id="cntA">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+        </div>
+      </div>
+      <!-- Row 2: B (centro) + C (derecha) -->
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <div class="mod-btn mod-b" style="flex:1" onclick="openModule('B')">
+          <div class="mod-letter">B</div>
+          <div class="mod-gates-lbl">Puertas B · Central</div>
+          <div class="mod-badge zero" id="badgeB"><span class="mod-badge-num" id="cntB">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+        </div>
+        <div class="mod-btn mod-c" style="flex:1" onclick="openModule('C')">
+          <div class="mod-letter">C</div>
+          <div class="mod-gates-lbl">Puertas C38 – C98</div>
+          <div class="mod-badge zero" id="badgeC"><span class="mod-badge-num" id="cntC">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+        </div>
+      </div>
+      <!-- Row 3: Módulo D (abajo) -->
+      <div>
+        <div class="mod-btn mod-d" onclick="openModule('D')">
+          <div class="mod-letter">D</div>
+          <div class="mod-gates-lbl">Puertas D80 – D98 · Schengen</div>
+          <div class="mod-badge zero" id="badgeD"><span class="mod-badge-num" id="cntD">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Module detail -->
+    <div class="mod-detail" id="modDetail">
+      <div class="mod-detail-hdr">
+        <button class="back-btn" onclick="closeModule()">← Volver</button>
+        <div>
+          <div class="mod-detail-name" id="modDetailName">Módulo A</div>
+          <div class="mod-detail-sub" id="modDetailSub">Vuelos de tu selección</div>
+        </div>
+      </div>
+      <div class="mod-flights-list" id="modFlightsList"></div>
+    </div>
+  </div>
 </div>
 
+<div class="empty-state" id="emptyState"><div class="eicon">🛫</div><p>Sin vuelos PMR todavía.<br>Importa el listado o añade manualmente.</p></div>
+<div class="empty-state hidden" id="emptyStarState"><div class="eicon">⭐</div><p>Sin vuelos en tu selección.<br>Pulsa ⭐ en cualquier vuelo para añadirlo.</p></div>
 <button class="reset-btn" id="resetBtn" style="display:none" onclick="resetAll()">🗑 Limpiar turno</button>
 
 <script>
-let flights = JSON.parse(localStorage.getItem('pmr_v4') || '[]');
-let currentTab = 'all'; // 'all' | 'sel'
+let flights = JSON.parse(localStorage.getItem('pmr_v6') || '[]');
+let currentTab  = 'all';
+let currentView = localStorage.getItem('pmr_view') || 'list';
+let editingGateId = null;
+let openModuleKey = null;
+
+// ── MODULE DETECTION ──
+function getModule(gate) {
+  if (!gate) return '?';
+  const g = gate.toUpperCase().trim();
+  if (g.startsWith('A')) return 'A';
+  if (g.startsWith('B')) return 'B';
+  if (g.startsWith('C')) return 'C';
+  if (g.startsWith('D')) return 'D';
+  return '?';
+}
 
 // ── CLOCK ──
 function updateClock() {
@@ -399,38 +475,39 @@ function updateClock() {
 }
 updateClock(); setInterval(updateClock, 15000);
 
+// ── VIEW TOGGLE ──
+function toggleView() {
+  if (currentTab === 'map') return;
+  currentView = currentView === 'card' ? 'list' : 'card';
+  localStorage.setItem('pmr_view', currentView);
+  render();
+}
+
 // ── TABS ──
 function switchTab(tab) {
   currentTab = tab;
-  document.getElementById('tabAll').classList.toggle('active', tab==='all');
-  document.getElementById('tabSel').classList.toggle('active', tab==='sel');
+  ['tabAll','tabSel','tabMap'].forEach(id => {
+    document.getElementById(id).classList.toggle('active', id === 'tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  });
+  // show/hide view toggle and import
+  const isMap = tab === 'map';
+  document.getElementById('viewToggle').classList.toggle('hidden', isMap);
+  document.getElementById('importWrap').classList.toggle('hidden', isMap);
+  if (isMap && openModuleKey) closeModule();
   render();
 }
 
 // ── TIME UTILS ──
 function toMin(t) { if(!t) return null; const[h,m]=t.split(':').map(Number); return h*60+m; }
-function addMin(t,d) {
-  if(!t) return '';
-  let v=toMin(t)+d;
-  if(v<0)v+=1440; if(v>=1440)v-=1440;
-  return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
-}
+function addMin(t,d) { if(!t) return ''; let v=toMin(t)+d; if(v<0)v+=1440; if(v>=1440)v-=1440; return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'); }
 function nowMin() { const n=new Date(); return n.getHours()*60+n.getMinutes(); }
-function makeDelta(bt) {
+function makeDelta(bt, cls) {
   if(!bt) return '';
-  const d=toMin(bt)-nowMin();
-  if(d<-10) return '<span class="delta-tag past">Pasado</span>';
-  if(d<=10)  return '<span class="delta-tag soon">'+d+'min</span>';
-  if(d<=30)  return '<span class="delta-tag near">'+d+'min</span>';
-  return '<span class="delta-tag ok">'+d+'min</span>';
-}
-
-function pmrTotal(f) {
-  // Sum all PMR types counts if available, else count types
-  if (f.pmrCounts) {
-    return Object.values(f.pmrCounts).reduce((a,b)=>a+b,0);
-  }
-  return (f.pmr||[]).length;
+  const d = toMin(bt) - nowMin();
+  if(d < -10) return `<span class="${cls} past">Pasado</span>`;
+  if(d <= 10)  return `<span class="${cls} soon">${d}min</span>`;
+  if(d <= 30)  return `<span class="${cls} near">${d}min</span>`;
+  return `<span class="${cls} ok">${d}min</span>`;
 }
 
 // ── IMPORT ──
@@ -438,23 +515,17 @@ function toggleImport() {
   const b=document.getElementById('importBody'), c=document.getElementById('importChev');
   const o=b.classList.toggle('open'); c.classList.toggle('open',o);
 }
-
 function importJSON() {
-  const raw=document.getElementById('importTA').value.trim();
-  const errEl=document.getElementById('importErr');
-  errEl.style.display='none';
+  const raw = document.getElementById('importTA').value.trim();
+  const errEl = document.getElementById('importErr'); errEl.style.display='none';
   let parsed;
-  try {
-    parsed=JSON.parse(raw.replace(/^```[a-z]*\n?/,'').replace(/\n?```$/,'').trim());
-    if(!Array.isArray(parsed)) throw 0;
-  } catch(e) { errEl.style.display='block'; return; }
-
-  const ex=new Set(flights.map(f=>f.flight));
-  const toAdd=parsed.filter(f=>f.flight&&!ex.has(f.flight)).map(f=>({
+  try { parsed=JSON.parse(raw.replace(/^```[a-z]*\n?/,'').replace(/\n?```$/,'').trim()); if(!Array.isArray(parsed)) throw 0; }
+  catch(e) { errEl.style.display='block'; return; }
+  const ex = new Set(flights.map(f=>f.flight));
+  const toAdd = parsed.filter(f=>f.flight && !ex.has(f.flight)).map(f=>({
     id: Date.now()+Math.random().toString(36).substr(2,4),
-    flight:f.flight||'', etd:f.etd||'', dest:f.dest||'', gate:f.gate||'',
-    pmr:Array.isArray(f.pmr)?f.pmr:[],
-    pmrCounts: f.pmrCounts||null,
+    flight: f.flight||'', etd: f.etd||'', dest: f.dest||'', gate: f.gate||'',
+    pmrTotal: f.pmrTotal ? f.pmrTotal : (f.pmrCounts ? Object.values(f.pmrCounts).reduce((a,b)=>a+b,0) : 0),
     state:'pending', notes:'', discardReason:null, boardingAENA:'', starred:false
   }));
   flights.push(...toAdd);
@@ -462,132 +533,279 @@ function importJSON() {
   document.getElementById('importBody').classList.remove('open');
   document.getElementById('importChev').classList.remove('open');
   render();
-  alert(toAdd.length?`✓ ${toAdd.length} vuelo(s) importados`:'No hay vuelos nuevos.');
+  alert(toAdd.length ? `✓ ${toAdd.length} vuelo(s) importados` : 'No hay vuelos nuevos.');
 }
 
 // ── RENDER ──
 function render() {
-  const list      = document.getElementById('flightList');
-  const emptyAll  = document.getElementById('emptyState');
-  const emptyStar = document.getElementById('emptyStarState');
-  const lbl       = document.getElementById('listLbl');
-  const reset     = document.getElementById('resetBtn');
+  const cardEl   = document.getElementById('flightListCard');
+  const listEl   = document.getElementById('flightListFlight');
+  const mapaEl   = document.getElementById('mapaView');
+  const emptyAll = document.getElementById('emptyState');
+  const emptyStar= document.getElementById('emptyStarState');
+  const lbl      = document.getElementById('listLbl');
+  const reset    = document.getElementById('resetBtn');
 
-  const stOrd={pending:0,enroute:1,audited:2,discarded:3};
+  document.getElementById('viewToggle').textContent = currentView === 'card' ? '✈' : '☰';
 
-  let visible = currentTab==='sel'
-    ? flights.filter(f=>f.starred)
-    : flights;
+  const stOrd = {pending:0, enroute:1, audited:2, discarded:3};
+  const isMap = currentTab === 'map';
 
-  const sorted=[...visible].sort((a,b)=>{
-    if(stOrd[a.state]!==stOrd[b.state]) return stOrd[a.state]-stOrd[b.state];
-    return (a.etd||'').localeCompare(b.etd||'');
-  });
+  // Hide/show main views
+  cardEl.classList.toggle('hidden', isMap || currentView !== 'card');
+  listEl.classList.toggle('hidden', isMap || currentView !== 'list');
+  mapaEl.classList.toggle('hidden', !isMap);
 
   // Tab counts
   document.getElementById('tcAll').textContent = flights.length;
   document.getElementById('tcSel').textContent = flights.filter(f=>f.starred).length;
 
-  // Empty states
-  const isEmpty = sorted.length===0;
+  if (isMap) {
+    emptyAll.style.display = 'none';
+    emptyStar.classList.add('hidden');
+    lbl.style.display = 'none';
+    reset.style.display = flights.length ? 'block' : 'none';
+    renderMapa();
+    stats(); return;
+  }
+
+  let visible = currentTab === 'sel' ? flights.filter(f=>f.starred) : flights;
+  const sorted = [...visible].sort((a,b) => {
+    if(stOrd[a.state]!==stOrd[b.state]) return stOrd[a.state]-stOrd[b.state];
+    return (a.etd||'').localeCompare(b.etd||'');
+  });
+
+  const isEmpty = sorted.length === 0;
   emptyAll.style.display  = (isEmpty && currentTab==='all') ? 'block' : 'none';
-  emptyStar.style.display = (isEmpty && currentTab==='sel') ? 'block' : 'none';
-  lbl.style.display       = isEmpty ? 'none' : 'block';
-  reset.style.display     = flights.length ? 'block' : 'none';
+  emptyStar.classList.toggle('hidden', !(isEmpty && currentTab==='sel'));
+  lbl.style.display = isEmpty ? 'none' : 'block';
+  reset.style.display = flights.length ? 'block' : 'none';
 
-  if (isEmpty) { list.innerHTML=''; stats(); return; }
+  if (isEmpty) { cardEl.innerHTML=''; listEl.innerHTML=''; stats(); return; }
 
-  const sl={pending:'Pendiente',enroute:'En camino',audited:'Auditado',discarded:'Descartado'};
-
-  list.innerHTML = sorted.map(f=>{
-    const b35  = addMin(f.etd,-35);
-    const eff  = f.boardingAENA||b35;
-    const active = f.state==='pending'||f.state==='enroute';
-    const delta  = active ? makeDelta(eff) : '';
-    const total  = pmrTotal(f);
-
-    let btns='';
-    if(f.state==='pending') btns=`
-      <button class="action-btn enroute-btn" onclick="setState('${f.id}','enroute')">🚶 En camino</button>
-      <button class="action-btn audit-btn"   onclick="setState('${f.id}','audited')">✓ Auditar</button>
-      <button class="action-btn discard-btn" onclick="toggleDiscard('${f.id}')">✕ Descartar</button>`;
-    else if(f.state==='enroute') btns=`
-      <button class="action-btn enroute-btn active" onclick="setState('${f.id}','pending')">🚶 En camino</button>
-      <button class="action-btn audit-btn"          onclick="setState('${f.id}','audited')">✓ Auditar</button>
-      <button class="action-btn discard-btn"        onclick="toggleDiscard('${f.id}')">✕ Descartar</button>`;
-    else if(f.state==='audited') btns=`
-      <button class="action-btn audit-btn active" onclick="setState('${f.id}','pending')">✓ Auditado</button>`;
-    else btns=`
-      <button class="action-btn discard-btn active" onclick="toggleDiscard('${f.id}')">↩ Recuperar</button>`;
-
-    const drHtml = f.state!=='audited' ? `
-      <div class="discard-reason ${f.state==='discarded'?'visible':''}" id="dr_${f.id}">
-        <button class="reason-btn ${f.discardReason==='A'?'selected':''}" onclick="setReason('${f.id}','A')">A · Pax solo hasta puerta</button>
-        <button class="reason-btn ${f.discardReason==='B'?'selected':''}" onclick="setReason('${f.id}','B')">B · Ya embarcando</button>
-      </div>` : '';
-
-    const notesV = (f.state==='audited'||f.state==='discarded')?'visible':'';
-
-    return `<div class="flight-card ${f.state}${f.starred?' starred':''}" id="card_${f.id}">
-      <!-- ROW A -->
-      <div class="rowA">
-        <div class="rowA-left">
-          <span class="flight-code">${f.flight}</span>
-          <div class="rowA-badges">
-            <span class="status-pill ${f.state}">${sl[f.state]}</span>
-            <button class="star-btn ${f.starred?'on':''}" onclick="toggleStar('${f.id}')" title="Añadir a Mi selección">⭐</button>
-            ${delta}
-          </div>
-        </div>
-        <div class="etd-block">
-          <div class="etd-lbl">ETD</div>
-          <div class="etd-val">${f.etd||'--:--'}</div>
-        </div>
-      </div>
-      <!-- ROW B -->
-      <div class="rowB">
-        ${f.dest?`<span class="dest-tag">→ ${f.dest}</span>`:''}
-        ${f.gate?`<span class="gate-tag">🚪 ${f.gate}</span>`:''}
-        <div class="pmr-count">
-          <span class="pmr-count-num">${total}</span>
-          <span class="pmr-count-lbl">PMR</span>
-        </div>
-      </div>
-      <!-- BOARDING -->
-      <div class="boarding-row">
-        <div class="board-block">
-          <div class="board-lbl">Embarque prog. (ETD−35')</div>
-          <div class="board-val prog">${b35||'--:--'}</div>
-        </div>
-        <div class="board-aena">
-          <div class="board-lbl">Embarque AENA ✏️</div>
-          <input class="board-aena-input" type="time" value="${f.boardingAENA||''}"
-            onchange="updateAENA('${f.id}',this.value)" onclick="event.stopPropagation()">
-        </div>
-      </div>
-      <!-- ACTIONS -->
-      <div class="actions">${btns}</div>
-      ${drHtml}
-      <textarea class="flight-notes ${notesV}" placeholder="Notas..."
-        onchange="updateNotes('${f.id}',this.value)">${f.notes||''}</textarea>
-    </div>`;
-  }).join('');
+  if (currentView === 'card') cardEl.innerHTML = sorted.map(renderCard).join('');
+  else listEl.innerHTML = sorted.map(renderListRow).join('');
 
   stats(); save();
 }
 
-function stats() {
-  document.getElementById('sP').textContent = flights.filter(f=>f.state==='pending').length;
-  document.getElementById('sE').textContent = flights.filter(f=>f.state==='enroute').length;
-  document.getElementById('sA').textContent = flights.filter(f=>f.state==='audited').length;
-  document.getElementById('sD').textContent = flights.filter(f=>f.state==='discarded').length;
+// ── MAPA RENDER ──
+function renderMapa() {
+  const starred = flights.filter(f => f.starred);
+  const counts = {A:0, B:0, C:0, D:0};
+  starred.forEach(f => {
+    const m = getModule(f.gate);
+    if (counts[m] !== undefined) counts[m]++;
+  });
+
+  ['A','B','C','D'].forEach(m => {
+    const cnt = counts[m];
+    const badge = document.getElementById('badge'+m);
+    const cntEl = document.getElementById('cnt'+m);
+    cntEl.textContent = cnt;
+    badge.classList.toggle('zero', cnt === 0);
+  });
+
+  // If module detail is open, refresh it
+  if (openModuleKey) renderModuleDetail(openModuleKey);
 }
 
-// ── ACTIONS ──
-function toggleStar(id) {
-  const f=flights.find(f=>f.id===id); if(!f) return;
-  f.starred=!f.starred; render();
+function openModule(key) {
+  openModuleKey = key;
+  document.getElementById('mapaSchema').classList.add('hidden');
+  document.getElementById('modDetail').classList.add('vis');
+  const colors = {A:'var(--mod-a)', B:'var(--mod-b)', C:'var(--mod-c)', D:'var(--mod-d)'};
+  const gates  = {A:'A08 – A28', B:'B · Central', C:'C38 – C98', D:'D80 – D98'};
+  const nameEl = document.getElementById('modDetailName');
+  nameEl.textContent = `Módulo ${key}`;
+  nameEl.style.color = colors[key];
+  document.getElementById('modDetailSub').textContent = `Puertas ${gates[key]} · Vuelos de tu selección`;
+  renderModuleDetail(key);
 }
+
+function closeModule() {
+  openModuleKey = null;
+  document.getElementById('mapaSchema').classList.remove('hidden');
+  document.getElementById('modDetail').classList.remove('vis');
+}
+
+function renderModuleDetail(key) {
+  const starred = flights.filter(f => f.starred && getModule(f.gate) === key);
+  const stOrd = {pending:0, enroute:1, audited:2, discarded:3};
+  const sorted = [...starred].sort((a,b) => {
+    if(stOrd[a.state]!==stOrd[b.state]) return stOrd[a.state]-stOrd[b.state];
+    return (a.etd||'').localeCompare(b.etd||'');
+  });
+  const sl = {pending:'Pendiente', enroute:'En camino', audited:'Auditado', discarded:'Descartado'};
+  const container = document.getElementById('modFlightsList');
+  if (!sorted.length) {
+    container.innerHTML = '<div class="mod-no-flights">Sin vuelos de tu selección<br>en este módulo.</div>';
+    return;
+  }
+  container.innerHTML = sorted.map(f => {
+    const b35 = addMin(f.etd, -35);
+    const eff  = f.boardingAENA || b35;
+    const active = f.state==='pending'||f.state==='enroute';
+    const delta  = active ? makeDelta(eff, 'mfr-delta') : '';
+    return `<div class="mfr ${f.state}">
+      <div class="mfr-main">
+        <div class="mfr-left">
+          <div class="mfr-code">${f.flight}</div>
+          <div class="mfr-dest">→ ${f.dest||'---'}</div>
+        </div>
+        <div class="mfr-gate-block">
+          <div class="mfr-gate-lbl">Puerta</div>
+          <div class="mfr-gate ${f.gate?'':'empty'}" onclick="openGateModal('${f.id}')">${f.gate||'+ Añadir'}</div>
+        </div>
+        <div class="mfr-right">
+          <div class="mfr-etd-lbl">ETD</div>
+          <div class="mfr-etd">${f.etd||'--:--'}</div>
+        </div>
+      </div>
+      <div class="mfr-times">
+        <div class="mfr-time-block">
+          <div class="mfr-time-lbl">Embarque prog.</div>
+          <div class="mfr-time-val">${b35||'--:--'}</div>
+        </div>
+        <div class="mfr-time-block aena">
+          <div class="mfr-time-lbl">Embarque AENA ✏️</div>
+          <input class="mfr-time-input" type="time" value="${f.boardingAENA||''}"
+            onchange="updateAENA('${f.id}',this.value)" onclick="event.stopPropagation()">
+        </div>
+      </div>
+      <div class="mfr-footer">
+        <span class="mfr-status ${f.state}">${sl[f.state]}</span>
+        <div class="mfr-pmr"><span class="mfr-pmr-num">${f.pmrTotal||0}</span><span class="mfr-pmr-lbl">&nbsp;PMR</span></div>
+        ${delta}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CARD VIEW ──
+function renderCard(f) {
+  const b35  = addMin(f.etd,-35);
+  const eff  = f.boardingAENA||b35;
+  const active = f.state==='pending'||f.state==='enroute';
+  const delta  = active ? makeDelta(eff,'delta-tag') : '';
+  const sl = {pending:'Pendiente',enroute:'En camino',audited:'Auditado',discarded:'Descartado'};
+  let btns='';
+  if(f.state==='pending') btns=`<button class="action-btn enroute-btn" onclick="setState('${f.id}','enroute')">🚶 En camino</button><button class="action-btn audit-btn" onclick="setState('${f.id}','audited')">✓ Auditar</button><button class="action-btn discard-btn" onclick="toggleDiscard('${f.id}')">✕ Desc.</button>`;
+  else if(f.state==='enroute') btns=`<button class="action-btn enroute-btn active" onclick="setState('${f.id}','pending')">🚶 En camino</button><button class="action-btn audit-btn" onclick="setState('${f.id}','audited')">✓ Auditar</button><button class="action-btn discard-btn" onclick="toggleDiscard('${f.id}')">✕ Desc.</button>`;
+  else if(f.state==='audited') btns=`<button class="action-btn audit-btn active" onclick="setState('${f.id}','pending')">✓ Auditado</button>`;
+  else btns=`<button class="action-btn discard-btn active" onclick="toggleDiscard('${f.id}')">↩ Recuperar</button>`;
+  const drHtml = f.state!=='audited'?`<div class="discard-reason ${f.state==='discarded'?'visible':''}" id="dr_${f.id}"><button class="reason-btn ${f.discardReason==='A'?'selected':''}" onclick="setReason('${f.id}','A')">A · Pax solo hasta puerta</button><button class="reason-btn ${f.discardReason==='B'?'selected':''}" onclick="setReason('${f.id}','B')">B · Ya embarcando</button></div>`:'';
+  const notesV=(f.state==='audited'||f.state==='discarded')?'visible':'';
+  const modKey = getModule(f.gate);
+  const modColors = {A:'var(--mod-a)',B:'var(--mod-b)',C:'var(--mod-c)',D:'var(--mod-d)','?':'var(--text-dim)'};
+  return `<div class="flight-card ${f.state}${f.starred?' starred':''}" id="card_${f.id}">
+    <div class="rowA">
+      <div class="rowA-left">
+        <span class="flight-code">${f.flight}</span>
+        <div class="rowA-badges">
+          <span class="status-pill ${f.state}">${sl[f.state]}</span>
+          <button class="star-btn ${f.starred?'on':''}" onclick="toggleStar('${f.id}')">⭐</button>
+          ${delta}
+        </div>
+      </div>
+      <div class="etd-block"><div class="etd-lbl">ETD</div><div class="etd-val">${f.etd||'--:--'}</div></div>
+    </div>
+    <div class="rowB">
+      ${f.dest?`<span class="dest-tag">→ ${f.dest}</span>`:''}
+      <span class="gate-tag ${f.gate?'':'empty'}" onclick="openGateModal('${f.id}')" style="${modKey!=='?'?'border-color:'+modColors[modKey]+';color:'+modColors[modKey]:''}">${f.gate?'🚪 '+f.gate:'+ Puerta'}</span>
+      <div class="pmr-count"><span class="pmr-count-num">${f.pmrTotal||0}</span><span class="pmr-count-lbl">PMR</span></div>
+    </div>
+    <div class="boarding-row">
+      <div class="board-block"><div class="board-lbl">Embarque prog. (ETD−35')</div><div class="board-val">${b35||'--:--'}</div></div>
+      <div class="board-aena"><div class="board-lbl">Embarque AENA ✏️</div><input class="board-aena-input" type="time" value="${f.boardingAENA||''}" onchange="updateAENA('${f.id}',this.value)" onclick="event.stopPropagation()"></div>
+    </div>
+    <div class="actions">${btns}</div>
+    ${drHtml}
+    <textarea class="flight-notes ${notesV}" placeholder="Notas..." onchange="updateNotes('${f.id}',this.value)">${f.notes||''}</textarea>
+  </div>`;
+}
+
+// ── LIST VIEW ──
+function renderListRow(f) {
+  const b35  = addMin(f.etd,-35);
+  const eff  = f.boardingAENA||b35;
+  const active = f.state==='pending'||f.state==='enroute';
+  const delta  = active ? makeDelta(eff,'fli-delta') : '';
+  const sl = {pending:'Pendiente',enroute:'En camino',audited:'Auditado',discarded:'Descartado'};
+  let btns='';
+  if(f.state==='pending') btns=`<button class="fli-btn enroute" onclick="setState('${f.id}','enroute')">🚶 Camino</button><button class="fli-btn audit" onclick="setState('${f.id}','audited')">✓ Auditar</button><button class="fli-btn discard" onclick="toggleDiscard('${f.id}')">✕ Desc.</button>`;
+  else if(f.state==='enroute') btns=`<button class="fli-btn enroute active" onclick="setState('${f.id}','pending')">🚶 Camino</button><button class="fli-btn audit" onclick="setState('${f.id}','audited')">✓ Auditar</button><button class="fli-btn discard" onclick="toggleDiscard('${f.id}')">✕ Desc.</button>`;
+  else if(f.state==='audited') btns=`<button class="fli-btn audit active" onclick="setState('${f.id}','pending')">✓ Auditado</button>`;
+  else btns=`<button class="fli-btn discard active" onclick="toggleDiscard('${f.id}')">↩ Recuperar</button>`;
+  const drHtml = f.state!=='audited'?`<div class="fli-discard-reason ${f.state==='discarded'?'visible':''}" id="fdr_${f.id}"><button class="fli-reason-btn ${f.discardReason==='A'?'selected':''}" onclick="setReason('${f.id}','A')">A · Pax solo hasta puerta</button><button class="fli-reason-btn ${f.discardReason==='B'?'selected':''}" onclick="setReason('${f.id}','B')">B · Ya embarcando</button></div>`:'';
+  const notesV=(f.state==='audited'||f.state==='discarded')?'visible':'';
+  const modKey = getModule(f.gate);
+  const modColors = {A:'var(--mod-a)',B:'var(--mod-b)',C:'var(--mod-c)',D:'var(--mod-d)','?':'var(--text-dim)'};
+  const gateColor = modKey!=='?' ? modColors[modKey] : 'var(--text-dim)';
+  return `<div class="fli-card ${f.state}${f.starred?' starred':''}" id="fli_${f.id}">
+    <div class="fli-top">
+      <div class="fli-top-left">
+        <span class="fli-code">${f.flight}</span>
+        <span class="fli-status ${f.state}">${sl[f.state]}</span>
+        ${delta}
+      </div>
+      <div class="fli-top-right">
+        <div class="fli-pmr-badge"><span class="fli-pmr-num">${f.pmrTotal||0}</span><span class="fli-pmr-lbl">&nbsp;PMR</span></div>
+        <button class="star-btn ${f.starred?'on':''}" onclick="toggleStar('${f.id}')">⭐</button>
+      </div>
+    </div>
+    <div class="fli-middle">
+      <div class="fli-time-block">
+        <div class="fli-sublbl">ETD</div>
+        <div class="fli-time">${f.etd||'--:--'}</div>
+        <div class="fli-iata">PMI</div>
+      </div>
+      <div class="fli-arrow-block">
+        <div class="fli-arrow-line"></div>
+        <div class="fli-route-lbl">${f.dest||'---'}</div>
+      </div>
+      <div class="fli-gate-block" onclick="openGateModal('${f.id}')" style="border-color:${gateColor}20">
+        <div class="fli-gate-lbl" style="color:${gateColor}">Módulo ${modKey} · Puerta</div>
+        <div class="fli-gate-val ${f.gate?'':'empty'}" style="color:${f.gate?gateColor:'var(--text-dim)'}">${f.gate||'+ Añadir'}</div>
+      </div>
+    </div>
+    <div class="fli-board-row">
+      <div class="fli-board-block"><div class="fli-board-lbl">Embarque prog. (ETD−35')</div><div class="fli-board-val">${b35||'--:--'}</div></div>
+      <div class="fli-board-aena"><div class="fli-board-lbl">Embarque AENA ✏️</div><input class="fli-board-input" type="time" value="${f.boardingAENA||''}" onchange="updateAENA('${f.id}',this.value)" onclick="event.stopPropagation()"></div>
+    </div>
+    <div class="fli-actions">${btns}</div>
+    ${drHtml}
+    <div class="fli-notes ${notesV}"><textarea class="fli-notes-input" placeholder="Notas..." onchange="updateNotes('${f.id}',this.value)">${f.notes||''}</textarea></div>
+  </div>`;
+}
+
+// ── STATS ──
+function stats() {
+  document.getElementById('sP').textContent=flights.filter(f=>f.state==='pending').length;
+  document.getElementById('sE').textContent=flights.filter(f=>f.state==='enroute').length;
+  document.getElementById('sA').textContent=flights.filter(f=>f.state==='audited').length;
+  document.getElementById('sD').textContent=flights.filter(f=>f.state==='discarded').length;
+}
+
+// ── GATE MODAL ──
+function openGateModal(id) {
+  editingGateId = id;
+  const f = flights.find(f=>f.id===id);
+  document.getElementById('gateInput').value = f ? (f.gate||'') : '';
+  document.getElementById('gateModal').classList.add('active');
+  setTimeout(()=>document.getElementById('gateInput').focus(),100);
+}
+function closeGateModal() { document.getElementById('gateModal').classList.remove('active'); editingGateId=null; }
+function saveGate() {
+  if(!editingGateId) return;
+  const f=flights.find(f=>f.id===editingGateId);
+  if(f) { f.gate=document.getElementById('gateInput').value.trim().toUpperCase(); save(); render(); }
+  closeGateModal();
+}
+document.getElementById('gateInput').addEventListener('keydown', e => { if(e.key==='Enter') saveGate(); });
+
+// ── ACTIONS ──
+function toggleStar(id) { const f=flights.find(f=>f.id===id); if(f){f.starred=!f.starred;render();} }
 function setState(id,s)  { const f=flights.find(f=>f.id===id); if(f){f.state=s;render();} }
 function toggleDiscard(id) {
   const f=flights.find(f=>f.id===id); if(!f) return;
@@ -597,24 +815,19 @@ function toggleDiscard(id) {
 }
 function setReason(id,r) {
   const f=flights.find(f=>f.id===id); if(f){f.discardReason=r;save();}
-  document.querySelectorAll(`#dr_${id} .reason-btn`).forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll(`#dr_${id} .reason-btn,#fdr_${id} .fli-reason-btn`).forEach(b=>b.classList.remove('selected'));
   event.target.classList.add('selected');
 }
 function updateAENA(id,v)  { const f=flights.find(f=>f.id===id); if(f){f.boardingAENA=v;save();render();} }
 function updateNotes(id,v) { const f=flights.find(f=>f.id===id); if(f){f.notes=v;save();} }
-function save() { localStorage.setItem('pmr_v4',JSON.stringify(flights)); }
-function resetAll() {
-  if(confirm('¿Limpiar todos los vuelos del turno?')){
-    flights=[]; localStorage.removeItem('pmr_v4'); render();
-  }
-}
+function save() { localStorage.setItem('pmr_v6',JSON.stringify(flights)); }
+function resetAll() { if(confirm('¿Limpiar todos los vuelos del turno?')){flights=[];localStorage.removeItem('pmr_v6');render();} }
 
-// ── MODAL ──
+// ── ADD MODAL ──
 function openModal()  { document.getElementById('modalOverlay').classList.add('active'); }
 function closeModal() {
   document.getElementById('modalOverlay').classList.remove('active');
-  ['mFlight','mTime','mDest','mGate'].forEach(i=>document.getElementById(i).value='');
-  ['chkWR','chkWS','chkWC','chkOTROS'].forEach(i=>document.getElementById(i).checked=false);
+  ['mFlight','mTime','mDest','mGate','mPmr'].forEach(i=>document.getElementById(i).value='');
 }
 function saveFlight() {
   const flight=document.getElementById('mFlight').value.trim().toUpperCase();
@@ -624,8 +837,7 @@ function saveFlight() {
     flight, etd:document.getElementById('mTime').value,
     dest:document.getElementById('mDest').value.trim().toUpperCase(),
     gate:document.getElementById('mGate').value.trim().toUpperCase(),
-    pmr:['WR','WS','WC','OTROS'].filter(t=>document.getElementById('chk'+t).checked),
-    pmrCounts:null,
+    pmrTotal:parseInt(document.getElementById('mPmr').value)||0,
     state:'pending', notes:'', discardReason:null, boardingAENA:'', starred:false
   });
   closeModal(); render();
