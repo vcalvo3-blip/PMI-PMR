@@ -92,6 +92,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .mod-badge-num{font-family:'Space Mono',monospace;font-size:14px;font-weight:700}
 .mod-badge-lbl{font-size:10px}
 .mod-badge.zero{opacity:.35}
+.mod-pmr-total{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;margin-top:5px}
+.mod-a .mod-pmr-total{color:var(--mod-a)}.mod-b .mod-pmr-total{color:var(--mod-b)}
+.mod-c .mod-pmr-total{color:var(--mod-c)}.mod-d .mod-pmr-total{color:var(--mod-d)}
 
 /* terminal body in center */
 .schema-terminal{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;flex-shrink:0;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -403,7 +406,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
         <div class="mod-btn mod-a" onclick="openModule('A')">
           <div class="mod-letter">A</div>
           <div class="mod-gates-lbl">Puertas A08 – A28 · Finger</div>
-          <div class="mod-badge zero" id="badgeA"><span class="mod-badge-num" id="cntA">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+          <div class="mod-badge zero" id="badgeA"><span class="mod-badge-num" id="cntA">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div><div class="mod-pmr-total" id="pmrBadgeA" style="display:none"><span id="pmrA">0</span> PMR</div>
         </div>
       </div>
       <!-- Row 2: B (centro) + C (derecha) -->
@@ -411,12 +414,12 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
         <div class="mod-btn mod-b" style="flex:1" onclick="openModule('B')">
           <div class="mod-letter">B</div>
           <div class="mod-gates-lbl">Puertas B · Central</div>
-          <div class="mod-badge zero" id="badgeB"><span class="mod-badge-num" id="cntB">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+          <div class="mod-badge zero" id="badgeB"><span class="mod-badge-num" id="cntB">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div><div class="mod-pmr-total" id="pmrBadgeB" style="display:none"><span id="pmrB">0</span> PMR</div>
         </div>
         <div class="mod-btn mod-c" style="flex:1" onclick="openModule('C')">
           <div class="mod-letter">C</div>
           <div class="mod-gates-lbl">Puertas C38 – C98</div>
-          <div class="mod-badge zero" id="badgeC"><span class="mod-badge-num" id="cntC">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+          <div class="mod-badge zero" id="badgeC"><span class="mod-badge-num" id="cntC">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div><div class="mod-pmr-total" id="pmrBadgeC" style="display:none"><span id="pmrC">0</span> PMR</div>
         </div>
       </div>
       <!-- Row 3: Módulo D (abajo) -->
@@ -424,7 +427,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
         <div class="mod-btn mod-d" onclick="openModule('D')">
           <div class="mod-letter">D</div>
           <div class="mod-gates-lbl">Puertas D80 – D98 · Schengen</div>
-          <div class="mod-badge zero" id="badgeD"><span class="mod-badge-num" id="cntD">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div>
+          <div class="mod-badge zero" id="badgeD"><span class="mod-badge-num" id="cntD">0</span><span class="mod-badge-lbl">&nbsp;vuelos ⭐</span></div><div class="mod-pmr-total" id="pmrBadgeD" style="display:none"><span id="pmrD">0</span> PMR</div>
         </div>
       </div>
     </div>
@@ -598,12 +601,22 @@ function renderMapa() {
     if (counts[m] !== undefined) counts[m]++;
   });
 
+  const pmrTotals = {A:0, B:0, C:0, D:0};
+  starred.forEach(f => {
+    const m = getModule(f.gate);
+    if (pmrTotals[m] !== undefined) pmrTotals[m] += (f.pmrTotal||0);
+  });
+
   ['A','B','C','D'].forEach(m => {
     const cnt = counts[m];
     const badge = document.getElementById('badge'+m);
     const cntEl = document.getElementById('cnt'+m);
+    const pmrEl = document.getElementById('pmr'+m);
+    const pmrBadge = document.getElementById('pmrBadge'+m);
     cntEl.textContent = cnt;
+    if (pmrEl) pmrEl.textContent = pmrTotals[m];
     badge.classList.toggle('zero', cnt === 0);
+    if (pmrBadge) pmrBadge.style.display = cnt > 0 ? 'block' : 'none';
   });
 
   // If module detail is open, refresh it
