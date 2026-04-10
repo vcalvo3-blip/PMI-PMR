@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PMR · PMI Audit</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #07090f;
+    --surface: #0f1520;
+    --surface2: #16202e;
+    --surface3: #1c2a3a;
+    --border: #243447;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56,189,248,0.15);
+    --text: #f0f6ff;
+    --text-mid: #94a3b8;
+    --text-dim: #4e6278;
+    --pending: #fbbf24;
+    --enroute: #60a5fa;
+    --audited: #34d399;
+    --discarded: #475569;
+    --star: #fbbf24;
+    --wr: #f87171;
+    --ws: #fbbf24;
+    --wc: #a78bfa;
+    --otros: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: #0b1119;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 11px;
+    padding-top: calc(env(safe-area-inset-top) + 14px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+  .logo { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; color: var(--accent); }
+  .logo small { display: block; font-size: 10px; color: var(--text-dim); font-weight: 400; margin-top: -1px; letter-spacing: 1px; }
+  .clock { font-family: 'Space Mono', monospace; font-size: 24px; font-weight: 700; color: var(--text); text-align: right; line-height: 1; }
+  .clock small { display: block; font-size: 11px; color: var(--text-mid); text-align: right; margin-top: 1px; }
+
+  /* stats */
+  .stats { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin-bottom: 11px; }
+  .stats::-webkit-scrollbar { display: none; }
+  .stat { display: flex; align-items: center; gap: 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 9px; white-space: nowrap; font-size: 11px; color: var(--text-mid); flex-shrink: 0; }
+  .stat-num { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
+  .stat.pending .stat-num   { color: var(--pending); }
+  .stat.enroute .stat-num   { color: var(--enroute); }
+  .stat.audited .stat-num   { color: var(--audited); }
+  .stat.discarded .stat-num { color: var(--discarded); }
+
+  /* tabs */
+  .tabs { display: flex; gap: 0; }
+  .tab {
+    flex: 1; padding: 7px 10px; text-align: center;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border-radius: 8px; color: var(--text-dim);
+    transition: all 0.15s; border: 1px solid transparent;
+  }
+  .tab.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(56,189,248,0.3); }
+  .tab .tab-count {
+    display: inline-block; margin-left: 5px;
+    background: rgba(56,189,248,0.2); color: var(--accent);
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    padding: 1px 5px; border-radius: 10px;
+  }
+  .tab.active .tab-count { background: var(--accent); color: #07090f; }
+  .tab:not(.active) .tab-count { background: var(--surface3); color: var(--text-mid); }
+
+  /* ── IMPORT PANEL ── */
+  .import-panel { margin: 12px 14px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .import-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; cursor: pointer; }
+  .import-header-left { display: flex; align-items: center; gap: 10px; }
+  .import-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .import-sub { font-size: 11px; color: var(--text-mid); margin-top: 1px; }
+  .import-chev { color: var(--text-dim); transition: transform 0.2s; font-size: 14px; }
+  .import-chev.open { transform: rotate(180deg); }
+  .import-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .import-body.open { display: block; }
+  .import-steps { font-size: 12px; color: var(--text-mid); line-height: 1.9; padding: 10px 0; }
+  .import-steps b { color: var(--accent); }
+  .import-ta { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 11px; resize: none; outline: none; height: 80px; margin-bottom: 8px; }
+  .import-ta:focus { border-color: var(--accent); }
+  .import-ta::placeholder { color: var(--text-dim); }
+  .import-btn { width: 100%; padding: 11px; background: var(--accent); border: none; border-radius: 8px; color: #07090f; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .import-btn:active { opacity: 0.85; }
+  .import-err { font-size: 12px; color: #f87171; margin-top: 6px; display: none; }
+
+  /* ── ADD BTN ── */
+  .add-btn { margin: 9px 14px 12px; width: calc(100% - 28px); padding: 10px; background: var(--surface); border: 1px dashed var(--border); border-radius: 10px; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .add-btn:active { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SECTION LABEL ── */
+  .section-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; padding: 0 14px 7px; }
+
+  /* ── FLIGHT CARDS ── */
+  .flights { padding: 0 14px; display: flex; flex-direction: column; gap: 8px; }
+
+  .flight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px 11px;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.2s;
+  }
+
+  /* left accent bar */
+  .flight-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .flight-card.pending::before   { background: var(--pending); }
+  .flight-card.enroute::before   { background: var(--enroute); box-shadow: 0 0 10px var(--enroute); }
+  .flight-card.audited::before   { background: var(--audited); }
+  .flight-card.discarded::before { background: var(--discarded); }
+
+  .flight-card.enroute   { border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.04); }
+  .flight-card.audited   { opacity: 0.55; }
+  .flight-card.discarded { opacity: 0.35; }
+  .flight-card.starred   { border-color: rgba(251,191,36,0.35); }
+
+  /* ── ROW A: vuelo · estado · ETD ── */
+  .rowA { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .rowA-left { display: flex; flex-direction: column; gap: 4px; }
+
+  .flight-code {
+    font-family: 'Space Mono', monospace;
+    font-size: 19px; font-weight: 700;
+    color: var(--text); line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  .flight-card.discarded .flight-code { text-decoration: line-through; color: var(--text-dim); }
+
+  .rowA-badges { display: flex; align-items: center; gap: 5px; }
+
+  .status-pill {
+    font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 3px 7px; border-radius: 20px;
+  }
+  .status-pill.pending   { background: rgba(251,191,36,0.15); color: var(--pending); border: 1px solid rgba(251,191,36,0.3); }
+  .status-pill.enroute   { background: rgba(96,165,250,0.15); color: var(--enroute); border: 1px solid rgba(96,165,250,0.3); }
+  .status-pill.audited   { background: rgba(52,211,153,0.15); color: var(--audited); border: 1px solid rgba(52,211,153,0.3); }
+  .status-pill.discarded { background: rgba(71,85,105,0.2);   color: #94a3b8;        border: 1px solid rgba(71,85,105,0.3); }
+
+  .star-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 17px; line-height: 1; padding: 0 2px;
+    filter: grayscale(1) opacity(0.4);
+    transition: filter 0.15s, transform 0.15s;
+  }
+  .star-btn.on { filter: none; }
+  .star-btn:active { transform: scale(1.3); }
+
+  /* ETD block */
+  .etd-block { text-align: right; }
+  .etd-lbl { font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .etd-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 26px; font-weight: 700;
+    line-height: 1; color: var(--accent);
+  }
+  .flight-card.discarded .etd-val { color: var(--text-dim); }
+  .flight-card.audited   .etd-val { color: var(--audited); }
+
+  /* ── ROW B: dest · gate · PMR count ── */
+  .rowB { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+
+  .dest-tag { font-size: 14px; font-weight: 600; color: var(--text-mid); }
+
+  .gate-tag {
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 8px; color: var(--text);
+  }
+
+  .pmr-count {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 20px; padding: 3px 10px;
+  }
+  .pmr-count-num {
+    font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700;
+    color: var(--accent);
+  }
+  .pmr-count-lbl { font-size: 11px; color: var(--text-mid); font-weight: 500; }
+
+  /* delta */
+  .delta-tag { font-family: 'Space Mono', monospace; font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 700; }
+  .delta-tag.soon { background: rgba(248,113,113,0.2); color: #fca5a5; }
+  .delta-tag.near { background: rgba(251,191,36,0.2);  color: var(--pending); }
+  .delta-tag.ok   { background: rgba(52,211,153,0.1);  color: #6ee7b7; }
+  .delta-tag.past { color: var(--text-dim); font-size: 9px; }
+
+  /* ── BOARDING ROW ── */
+  .boarding-row { display: flex; gap: 7px; margin-bottom: 10px; }
+
+  .board-block {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .board-lbl { font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .board-val { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; }
+  .board-val.prog { color: var(--text-mid); }
+
+  .board-aena {
+    flex: 1; background: var(--surface2);
+    border: 1.5px solid rgba(56,189,248,0.3);
+    border-radius: 10px; padding: 8px 10px;
+    transition: border-color 0.15s;
+  }
+  .board-aena:focus-within { border-color: var(--accent); }
+  .board-aena-input {
+    font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700;
+    color: var(--accent); background: transparent; border: none; outline: none;
+    width: 100%; padding: 0;
+  }
+
+  /* ── ACTIONS ── */
+  .actions { display: flex; gap: 6px; }
+  .action-btn {
+    flex: 1; padding: 9px 4px; border-radius: 9px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text-dim); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    text-align: center; white-space: nowrap; transition: all 0.15s;
+  }
+  .action-btn:active { transform: scale(0.96); }
+  .action-btn.enroute-btn        { border-color: rgba(96,165,250,0.4);  color: #60a5fa; }
+  .action-btn.enroute-btn.active { background: rgba(96,165,250,0.15);   border-color: #60a5fa; color: #bfdbfe; }
+  .action-btn.audit-btn          { border-color: rgba(52,211,153,0.4);  color: #34d399; }
+  .action-btn.audit-btn.active   { background: rgba(52,211,153,0.12);   border-color: #34d399; }
+  .action-btn.discard-btn        { border-color: rgba(71,85,105,0.5);   color: #64748b; }
+  .action-btn.discard-btn.active { background: rgba(71,85,105,0.18);    border-color: #64748b; color: #94a3b8; }
+
+  /* discard reason */
+  .discard-reason { display: none; margin-top: 8px; gap: 6px; }
+  .discard-reason.visible { display: flex; }
+  .reason-btn { flex: 1; padding: 8px 5px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); font-size: 11px; cursor: pointer; text-align: center; line-height: 1.4; transition: all 0.15s; }
+  .reason-btn.selected { background: var(--surface3); border-color: #64748b; color: var(--text); }
+
+  /* notes */
+  .flight-notes { display: none; margin-top: 8px; width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; resize: none; outline: none; min-height: 38px; }
+  .flight-notes.visible { display: block; }
+  .flight-notes:focus { border-color: var(--accent); }
+
+  /* ── EMPTY ── */
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text-dim); }
+  .empty-state .eicon { font-size: 44px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; line-height: 1.7; color: var(--text-mid); }
+
+  /* ── RESET ── */
+  .reset-btn { display: block; margin: 18px auto 0; padding: 8px 20px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 300; align-items: flex-end; justify-content: center; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0; padding: 20px 18px calc(env(safe-area-inset-bottom) + 20px); width: 100%; max-width: 600px; animation: slideUp 0.22s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-title { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text); margin-bottom: 16px; text-align: center; letter-spacing: 2px; }
+  .modal-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .modal-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .modal-lbl { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .modal-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 14px; outline: none; width: 100%; text-transform: uppercase; }
+  .modal-input[type="time"] { text-transform: none; }
+  .modal-input:focus { border-color: var(--accent); }
+  .pmr-checks { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pmr-chk input { display: none; }
+  .pmr-chk-lbl { font-family: 'Space Mono', monospace; font-size: 11px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-dim); transition: all 0.15s; cursor: pointer; }
+  .pmr-chk input:checked + .pmr-chk-lbl { background: var(--accent-dim); color: var(--accent); border-color: rgba(56,189,248,0.5); }
+  .modal-save { width: 100%; padding: 13px; background: var(--accent); border: none; border-radius: 10px; color: #07090f; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+  .modal-cancel { width: 100%; padding: 11px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- MODAL ADD -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">AÑADIR VUELO PMR</div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <div class="modal-lbl">Vuelo</div>
+        <input class="modal-input" id="mFlight" placeholder="EJU1234" maxlength="8">
+      </div>
+      <div class="modal-field">
+        <div class="modal-lbl">ETD</div>
+        <input class="modal-input" id="mTime" type="time">
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <div class="modal-lbl">Destino</div>
+        <input class="modal-input" id="mDest" placeholder="BCN" maxlength="4">
+      </div>
+      <div class="modal-field">
+        <div class="modal-lbl">Puerta</div>
+        <input class="modal-input" id="mGate" placeholder="A08" maxlength="6">
+      </div>
+    </div>
+    <div class="modal-field" style="margin-bottom:4px">
+      <div class="modal-lbl" style="margin-bottom:7px">Tipo PMR</div>
+      <div class="pmr-checks">
+        <label class="pmr-chk"><input type="checkbox" id="chkWR"><span class="pmr-chk-lbl">WR</span></label>
+        <label class="pmr-chk"><input type="checkbox" id="chkWS"><span class="pmr-chk-lbl">WS</span></label>
+        <label class="pmr-chk"><input type="checkbox" id="chkWC"><span class="pmr-chk-lbl">WC</span></label>
+        <label class="pmr-chk"><input type="checkbox" id="chkOTROS"><span class="pmr-chk-lbl">OTROS</span></label>
+      </div>
+    </div>
+    <button class="modal-save" onclick="saveFlight()">AÑADIR</button>
+    <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo">PMR <small>PMI · AUDIT</small></div>
+    <div>
+      <div class="clock" id="clock">--:--</div>
+      <small class="clock" id="dateDisp" style="font-size:11px;color:var(--text-mid)">--</small>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat pending"><span class="stat-num" id="sP">0</span>&nbsp;Pend.</div>
+    <div class="stat enroute"><span class="stat-num" id="sE">0</span>&nbsp;Camino</div>
+    <div class="stat audited"><span class="stat-num" id="sA">0</span>&nbsp;Audit.</div>
+    <div class="stat discarded"><span class="stat-num" id="sD">0</span>&nbsp;Desc.</div>
+  </div>
+  <!-- TABS -->
+  <div class="tabs" style="margin-top:10px">
+    <div class="tab active" id="tabAll" onclick="switchTab('all')">Todos <span class="tab-count" id="tcAll">0</span></div>
+    <div class="tab" id="tabSel" onclick="switchTab('sel')">⭐ Mi selección <span class="tab-count" id="tcSel">0</span></div>
+  </div>
+</div>
+
+<!-- IMPORT -->
+<div class="import-panel" id="importPanel">
+  <div class="import-header" onclick="toggleImport()">
+    <div class="import-header-left">
+      <span style="font-size:20px">📋</span>
+      <div>
+        <div class="import-title">Importar desde Claude</div>
+        <div class="import-sub">Pega el JSON que te genera Claude en el chat</div>
+      </div>
+    </div>
+    <span class="import-chev" id="importChev">▼</span>
+  </div>
+  <div class="import-body" id="importBody">
+    <div class="import-steps">
+      1. Manda la foto del listado a <b>Claude en el chat</b><br>
+      2. Claude te devuelve un bloque <b>JSON</b><br>
+      3. Cópialo, pégalo aquí y pulsa <b>Importar</b>
+    </div>
+    <textarea class="import-ta" id="importTA" placeholder='[{"flight":"EJU1234","etd":"10:30","dest":"BCN","gate":"A08","pmr":["WR","WS"]}]'></textarea>
+    <div class="import-err" id="importErr">⚠ JSON no válido. Copia exactamente el bloque de Claude.</div>
+    <button class="import-btn" onclick="importJSON()">Importar vuelos</button>
+  </div>
+</div>
+
+<button class="add-btn" onclick="openModal()">＋ Añadir vuelo manualmente</button>
+
+<div class="section-lbl" id="listLbl" style="display:none">VUELOS DEL TURNO</div>
+<div class="flights" id="flightList"></div>
+<div class="empty-state" id="emptyState">
+  <div class="eicon">🛫</div>
+  <p>Sin vuelos PMR todavía.<br>Importa el listado o añade manualmente.</p>
+</div>
+<div class="empty-state" id="emptyStarState" style="display:none">
+  <div class="eicon">⭐</div>
+  <p>Sin vuelos en tu selección.<br>Pulsa ⭐ en cualquier vuelo para añadirlo aquí.</p>
+</div>
+
+<button class="reset-btn" id="resetBtn" style="display:none" onclick="resetAll()">🗑 Limpiar turno</button>
+
+<script>
+let flights = JSON.parse(localStorage.getItem('pmr_v4') || '[]');
+let currentTab = 'all'; // 'all' | 'sel'
+
+// ── CLOCK ──
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('dateDisp').textContent =
+    n.toLocaleDateString('es-ES', {weekday:'short', day:'numeric', month:'short'});
+}
+updateClock(); setInterval(updateClock, 15000);
+
+// ── TABS ──
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabAll').classList.toggle('active', tab==='all');
+  document.getElementById('tabSel').classList.toggle('active', tab==='sel');
+  render();
+}
+
+// ── TIME UTILS ──
+function toMin(t) { if(!t) return null; const[h,m]=t.split(':').map(Number); return h*60+m; }
+function addMin(t,d) {
+  if(!t) return '';
+  let v=toMin(t)+d;
+  if(v<0)v+=1440; if(v>=1440)v-=1440;
+  return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+}
+function nowMin() { const n=new Date(); return n.getHours()*60+n.getMinutes(); }
+function makeDelta(bt) {
+  if(!bt) return '';
+  const d=toMin(bt)-nowMin();
+  if(d<-10) return '<span class="delta-tag past">Pasado</span>';
+  if(d<=10)  return '<span class="delta-tag soon">'+d+'min</span>';
+  if(d<=30)  return '<span class="delta-tag near">'+d+'min</span>';
+  return '<span class="delta-tag ok">'+d+'min</span>';
+}
+
+function pmrTotal(f) {
+  // Sum all PMR types counts if available, else count types
+  if (f.pmrCounts) {
+    return Object.values(f.pmrCounts).reduce((a,b)=>a+b,0);
+  }
+  return (f.pmr||[]).length;
+}
+
+// ── IMPORT ──
+function toggleImport() {
+  const b=document.getElementById('importBody'), c=document.getElementById('importChev');
+  const o=b.classList.toggle('open'); c.classList.toggle('open',o);
+}
+
+function importJSON() {
+  const raw=document.getElementById('importTA').value.trim();
+  const errEl=document.getElementById('importErr');
+  errEl.style.display='none';
+  let parsed;
+  try {
+    parsed=JSON.parse(raw.replace(/^```[a-z]*\n?/,'').replace(/\n?```$/,'').trim());
+    if(!Array.isArray(parsed)) throw 0;
+  } catch(e) { errEl.style.display='block'; return; }
+
+  const ex=new Set(flights.map(f=>f.flight));
+  const toAdd=parsed.filter(f=>f.flight&&!ex.has(f.flight)).map(f=>({
+    id: Date.now()+Math.random().toString(36).substr(2,4),
+    flight:f.flight||'', etd:f.etd||'', dest:f.dest||'', gate:f.gate||'',
+    pmr:Array.isArray(f.pmr)?f.pmr:[],
+    pmrCounts: f.pmrCounts||null,
+    state:'pending', notes:'', discardReason:null, boardingAENA:'', starred:false
+  }));
+  flights.push(...toAdd);
+  document.getElementById('importTA').value='';
+  document.getElementById('importBody').classList.remove('open');
+  document.getElementById('importChev').classList.remove('open');
+  render();
+  alert(toAdd.length?`✓ ${toAdd.length} vuelo(s) importados`:'No hay vuelos nuevos.');
+}
+
+// ── RENDER ──
+function render() {
+  const list      = document.getElementById('flightList');
+  const emptyAll  = document.getElementById('emptyState');
+  const emptyStar = document.getElementById('emptyStarState');
+  const lbl       = document.getElementById('listLbl');
+  const reset     = document.getElementById('resetBtn');
+
+  const stOrd={pending:0,enroute:1,audited:2,discarded:3};
+
+  let visible = currentTab==='sel'
+    ? flights.filter(f=>f.starred)
+    : flights;
+
+  const sorted=[...visible].sort((a,b)=>{
+    if(stOrd[a.state]!==stOrd[b.state]) return stOrd[a.state]-stOrd[b.state];
+    return (a.etd||'').localeCompare(b.etd||'');
+  });
+
+  // Tab counts
+  document.getElementById('tcAll').textContent = flights.length;
+  document.getElementById('tcSel').textContent = flights.filter(f=>f.starred).length;
+
+  // Empty states
+  const isEmpty = sorted.length===0;
+  emptyAll.style.display  = (isEmpty && currentTab==='all') ? 'block' : 'none';
+  emptyStar.style.display = (isEmpty && currentTab==='sel') ? 'block' : 'none';
+  lbl.style.display       = isEmpty ? 'none' : 'block';
+  reset.style.display     = flights.length ? 'block' : 'none';
+
+  if (isEmpty) { list.innerHTML=''; stats(); return; }
+
+  const sl={pending:'Pendiente',enroute:'En camino',audited:'Auditado',discarded:'Descartado'};
+
+  list.innerHTML = sorted.map(f=>{
+    const b35  = addMin(f.etd,-35);
+    const eff  = f.boardingAENA||b35;
+    const active = f.state==='pending'||f.state==='enroute';
+    const delta  = active ? makeDelta(eff) : '';
+    const total  = pmrTotal(f);
+
+    let btns='';
+    if(f.state==='pending') btns=`
+      <button class="action-btn enroute-btn" onclick="setState('${f.id}','enroute')">🚶 En camino</button>
+      <button class="action-btn audit-btn"   onclick="setState('${f.id}','audited')">✓ Auditar</button>
+      <button class="action-btn discard-btn" onclick="toggleDiscard('${f.id}')">✕ Descartar</button>`;
+    else if(f.state==='enroute') btns=`
+      <button class="action-btn enroute-btn active" onclick="setState('${f.id}','pending')">🚶 En camino</button>
+      <button class="action-btn audit-btn"          onclick="setState('${f.id}','audited')">✓ Auditar</button>
+      <button class="action-btn discard-btn"        onclick="toggleDiscard('${f.id}')">✕ Descartar</button>`;
+    else if(f.state==='audited') btns=`
+      <button class="action-btn audit-btn active" onclick="setState('${f.id}','pending')">✓ Auditado</button>`;
+    else btns=`
+      <button class="action-btn discard-btn active" onclick="toggleDiscard('${f.id}')">↩ Recuperar</button>`;
+
+    const drHtml = f.state!=='audited' ? `
+      <div class="discard-reason ${f.state==='discarded'?'visible':''}" id="dr_${f.id}">
+        <button class="reason-btn ${f.discardReason==='A'?'selected':''}" onclick="setReason('${f.id}','A')">A · Pax solo hasta puerta</button>
+        <button class="reason-btn ${f.discardReason==='B'?'selected':''}" onclick="setReason('${f.id}','B')">B · Ya embarcando</button>
+      </div>` : '';
+
+    const notesV = (f.state==='audited'||f.state==='discarded')?'visible':'';
+
+    return `<div class="flight-card ${f.state}${f.starred?' starred':''}" id="card_${f.id}">
+      <!-- ROW A -->
+      <div class="rowA">
+        <div class="rowA-left">
+          <span class="flight-code">${f.flight}</span>
+          <div class="rowA-badges">
+            <span class="status-pill ${f.state}">${sl[f.state]}</span>
+            <button class="star-btn ${f.starred?'on':''}" onclick="toggleStar('${f.id}')" title="Añadir a Mi selección">⭐</button>
+            ${delta}
+          </div>
+        </div>
+        <div class="etd-block">
+          <div class="etd-lbl">ETD</div>
+          <div class="etd-val">${f.etd||'--:--'}</div>
+        </div>
+      </div>
+      <!-- ROW B -->
+      <div class="rowB">
+        ${f.dest?`<span class="dest-tag">→ ${f.dest}</span>`:''}
+        ${f.gate?`<span class="gate-tag">🚪 ${f.gate}</span>`:''}
+        <div class="pmr-count">
+          <span class="pmr-count-num">${total}</span>
+          <span class="pmr-count-lbl">PMR</span>
+        </div>
+      </div>
+      <!-- BOARDING -->
+      <div class="boarding-row">
+        <div class="board-block">
+          <div class="board-lbl">Embarque prog. (ETD−35')</div>
+          <div class="board-val prog">${b35||'--:--'}</div>
+        </div>
+        <div class="board-aena">
+          <div class="board-lbl">Embarque AENA ✏️</div>
+          <input class="board-aena-input" type="time" value="${f.boardingAENA||''}"
+            onchange="updateAENA('${f.id}',this.value)" onclick="event.stopPropagation()">
+        </div>
+      </div>
+      <!-- ACTIONS -->
+      <div class="actions">${btns}</div>
+      ${drHtml}
+      <textarea class="flight-notes ${notesV}" placeholder="Notas..."
+        onchange="updateNotes('${f.id}',this.value)">${f.notes||''}</textarea>
+    </div>`;
+  }).join('');
+
+  stats(); save();
+}
+
+function stats() {
+  document.getElementById('sP').textContent = flights.filter(f=>f.state==='pending').length;
+  document.getElementById('sE').textContent = flights.filter(f=>f.state==='enroute').length;
+  document.getElementById('sA').textContent = flights.filter(f=>f.state==='audited').length;
+  document.getElementById('sD').textContent = flights.filter(f=>f.state==='discarded').length;
+}
+
+// ── ACTIONS ──
+function toggleStar(id) {
+  const f=flights.find(f=>f.id===id); if(!f) return;
+  f.starred=!f.starred; render();
+}
+function setState(id,s)  { const f=flights.find(f=>f.id===id); if(f){f.state=s;render();} }
+function toggleDiscard(id) {
+  const f=flights.find(f=>f.id===id); if(!f) return;
+  f.state=f.state==='discarded'?'pending':'discarded';
+  if(f.state==='pending') f.discardReason=null;
+  render();
+}
+function setReason(id,r) {
+  const f=flights.find(f=>f.id===id); if(f){f.discardReason=r;save();}
+  document.querySelectorAll(`#dr_${id} .reason-btn`).forEach(b=>b.classList.remove('selected'));
+  event.target.classList.add('selected');
+}
+function updateAENA(id,v)  { const f=flights.find(f=>f.id===id); if(f){f.boardingAENA=v;save();render();} }
+function updateNotes(id,v) { const f=flights.find(f=>f.id===id); if(f){f.notes=v;save();} }
+function save() { localStorage.setItem('pmr_v4',JSON.stringify(flights)); }
+function resetAll() {
+  if(confirm('¿Limpiar todos los vuelos del turno?')){
+    flights=[]; localStorage.removeItem('pmr_v4'); render();
+  }
+}
+
+// ── MODAL ──
+function openModal()  { document.getElementById('modalOverlay').classList.add('active'); }
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  ['mFlight','mTime','mDest','mGate'].forEach(i=>document.getElementById(i).value='');
+  ['chkWR','chkWS','chkWC','chkOTROS'].forEach(i=>document.getElementById(i).checked=false);
+}
+function saveFlight() {
+  const flight=document.getElementById('mFlight').value.trim().toUpperCase();
+  if(!flight){alert('Introduce el número de vuelo');return;}
+  flights.push({
+    id:Date.now()+Math.random().toString(36).substr(2,4),
+    flight, etd:document.getElementById('mTime').value,
+    dest:document.getElementById('mDest').value.trim().toUpperCase(),
+    gate:document.getElementById('mGate').value.trim().toUpperCase(),
+    pmr:['WR','WS','WC','OTROS'].filter(t=>document.getElementById('chk'+t).checked),
+    pmrCounts:null,
+    state:'pending', notes:'', discardReason:null, boardingAENA:'', starred:false
+  });
+  closeModal(); render();
+}
+
+render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
